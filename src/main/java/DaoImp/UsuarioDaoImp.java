@@ -6,8 +6,10 @@ package DaoImp;
 
 import Dao.UsuarioDao;
 import Model.Usuario;
-import Configuracion.ConexionDB;
+import ConnectionDB.ConexionDB;
+
 import java.sql.*;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -17,27 +19,34 @@ import java.util.List;
  */
 public class UsuarioDaoImp implements UsuarioDao {
 
-    private static final String TABLA = "usuario";
+    private Usuario convertir(ResultSet rs)
+            throws SQLException {
 
-   private Usuario convertir(ResultSet rs) throws SQLException {
-    Usuario item = new Usuario();
+        Usuario item = new Usuario();
 
-    item.setIdUsuario(rs.getInt("id_usuario"));
-    item.setIdRol(rs.getInt("id_rol"));
-    item.setNombre(rs.getString("nombre"));
-    item.setApellido(rs.getString("apellido"));
-    item.setCorreo(rs.getString("correo"));
-    item.setContrasena(rs.getString("contrasenia"));
+        item.setIdUsuario(rs.getInt("id_usuario"));
+        item.setIdRol(rs.getInt("id_rol"));
+        item.setNombre(rs.getString("nombre"));
+        item.setApellido(rs.getString("apellido"));
+        item.setCorreo(rs.getString("correo"));
+        item.setContrasena(rs.getString("contrasenia"));
 
-    return item;
-}
+        item.setFechaInicio(
+                rs.getObject("fecha_inicio", LocalDate.class));
+
+        item.setFechaFinal(
+                rs.getObject("fecha_final", LocalDate.class));
+
+        return item;
+    }
 
     @Override
     public boolean insertar(Usuario usuario) {
 
         String sql = "INSERT INTO usuario "
-                + "(id_rol, nombre, apellido, correo, contrasenia) "
-                + "VALUES (?, ?, ?, ?, ?)";
+                + "(id_rol, nombre, apellido, correo, "
+                + "contrasenia, fecha_inicio, fecha_final) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection cn = ConexionDB.conectar(); PreparedStatement ps = cn.prepareStatement(sql)) {
 
@@ -46,6 +55,8 @@ public class UsuarioDaoImp implements UsuarioDao {
             ps.setString(3, usuario.getApellido());
             ps.setString(4, usuario.getCorreo());
             ps.setString(5, usuario.getContrasena());
+            ps.setObject(6, usuario.getFechaInicio(), Types.DATE);
+            ps.setObject(7, usuario.getFechaFinal(), Types.DATE);
 
             return ps.executeUpdate() > 0;
 
@@ -57,82 +68,113 @@ public class UsuarioDaoImp implements UsuarioDao {
 
     @Override
     public Usuario buscarPorId(int idUsuario) {
-        String sql = "SELECT * FROM usuario WHERE id_usuario = ?";
+
+        String sql = "SELECT * FROM usuario "
+                + "WHERE id_usuario = ?";
+
         try (Connection cn = ConexionDB.conectar(); PreparedStatement ps = cn.prepareStatement(sql)) {
+
             ps.setInt(1, idUsuario);
+
             try (ResultSet rs = ps.executeQuery()) {
+
                 return rs.next() ? convertir(rs) : null;
             }
-        } catch (SQLException ex) {
-            throw new IllegalStateException("Error al buscar en usuario", ex);
-        }
-    }
 
-    @Override
-    public List<Usuario> listar() {
-        String sql = "SELECT * FROM usuario";
-        List<Usuario> resultados = new ArrayList<>();
-        try (Connection cn = ConexionDB.conectar(); PreparedStatement ps = cn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                resultados.add(convertir(rs));
-            }
-            return resultados;
         } catch (SQLException ex) {
-            throw new IllegalStateException("Error al listar usuario", ex);
+            throw new IllegalStateException(
+                    "Error al buscar usuario por ID", ex);
         }
     }
 
     @Override
     public Usuario buscarPorCorreo(String correo) {
+
         String sql = "SELECT * FROM usuario WHERE correo = ?";
+
         try (Connection cn = ConexionDB.conectar(); PreparedStatement ps = cn.prepareStatement(sql)) {
+
             ps.setString(1, correo);
+
             try (ResultSet rs = ps.executeQuery()) {
+
                 return rs.next() ? convertir(rs) : null;
             }
+
         } catch (SQLException ex) {
-            throw new IllegalStateException("Error en buscarPorCorreo", ex);
+            throw new IllegalStateException(
+                    "Error al buscar usuario por correo", ex);
         }
     }
 
     @Override
-public boolean actualizar(Usuario usuario) {
+    public List<Usuario> listar() {
 
-    String sql = "UPDATE usuario SET "
-            + "id_rol = ?, "
-            + "nombre = ?, "
-            + "apellido = ?, "
-            + "correo = ?, "
-            + "contrasenia = ? "
-            + "WHERE id_usuario = ?";
+        String sql = "SELECT * FROM usuario";
 
-    try (Connection cn = ConexionDB.conectar();
-         PreparedStatement ps = cn.prepareStatement(sql)) {
+        List<Usuario> resultados = new ArrayList<>();
 
-        ps.setInt(1, usuario.getIdRol());
-        ps.setString(2, usuario.getNombre());
-        ps.setString(3, usuario.getApellido());
-        ps.setString(4, usuario.getCorreo());
-        ps.setString(5, usuario.getContrasena());
-        ps.setInt(6, usuario.getIdUsuario());
+        try (Connection cn = ConexionDB.conectar(); PreparedStatement ps = cn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
 
-        return ps.executeUpdate() > 0;
+            while (rs.next()) {
+                resultados.add(convertir(rs));
+            }
 
-    } catch (SQLException ex) {
-        throw new IllegalStateException(
-                "Error al actualizar usuario", ex);
+            return resultados;
+
+        } catch (SQLException ex) {
+            throw new IllegalStateException(
+                    "Error al listar usuarios", ex);
+        }
     }
-}
+
+    @Override
+    public boolean actualizar(Usuario usuario) {
+
+        String sql = "UPDATE usuario SET "
+                + "id_rol = ?, "
+                + "nombre = ?, "
+                + "apellido = ?, "
+                + "correo = ?, "
+                + "contrasenia = ?, "
+                + "fecha_inicio = ?, "
+                + "fecha_final = ? "
+                + "WHERE id_usuario = ?";
+
+        try (Connection cn = ConexionDB.conectar(); PreparedStatement ps = cn.prepareStatement(sql)) {
+
+            ps.setInt(1, usuario.getIdRol());
+            ps.setString(2, usuario.getNombre());
+            ps.setString(3, usuario.getApellido());
+            ps.setString(4, usuario.getCorreo());
+            ps.setString(5, usuario.getContrasena());
+            ps.setObject(6, usuario.getFechaInicio(), Types.DATE);
+            ps.setObject(7, usuario.getFechaFinal(), Types.DATE);
+            ps.setInt(8, usuario.getIdUsuario());
+
+            return ps.executeUpdate() > 0;
+
+        } catch (SQLException ex) {
+            throw new IllegalStateException(
+                    "Error al actualizar usuario", ex);
+        }
+    }
 
     @Override
     public boolean eliminar(int idUsuario) {
-        String sql = "DELETE FROM usuario WHERE id_usuario = ?";
+
+        String sql = "DELETE FROM usuario "
+                + "WHERE id_usuario = ?";
+
         try (Connection cn = ConexionDB.conectar(); PreparedStatement ps = cn.prepareStatement(sql)) {
+
             ps.setInt(1, idUsuario);
+
             return ps.executeUpdate() > 0;
+
         } catch (SQLException ex) {
-            throw new IllegalStateException("Error al eliminar usuario", ex);
+            throw new IllegalStateException(
+                    "Error al eliminar usuario", ex);
         }
     }
-
 }

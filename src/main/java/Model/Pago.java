@@ -3,7 +3,9 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package Model;
+
 import java.time.LocalDateTime;
+
 /**
  *
  * @author casti
@@ -11,23 +13,23 @@ import java.time.LocalDateTime;
 public class Pago {
 
     private int idPago;
-    private int idPedido;
+    private Integer idPedido;
     private String metodoPago;
     private double monto;
     private LocalDateTime fechaPago;
-    private String estado;
 
     public Pago() {
     }
 
-    public Pago(int idPago, int idPedido, String metodoPago,
-            double monto, LocalDateTime fechaPago, String estado) {
+    public Pago(int idPago, Integer idPedido,
+            String metodoPago, double monto,
+            LocalDateTime fechaPago) {
+
         this.idPago = idPago;
         this.idPedido = idPedido;
         this.metodoPago = metodoPago;
         this.monto = monto;
         this.fechaPago = fechaPago;
-        this.estado = estado;
     }
 
     public int getIdPago() {
@@ -38,11 +40,11 @@ public class Pago {
         this.idPago = idPago;
     }
 
-    public int getIdPedido() {
+    public Integer getIdPedido() {
         return idPedido;
     }
 
-    public void setIdPedido(int idPedido) {
+    public void setIdPedido(Integer idPedido) {
         this.idPedido = idPedido;
     }
 
@@ -68,13 +70,5 @@ public class Pago {
 
     public void setFechaPago(LocalDateTime fechaPago) {
         this.fechaPago = fechaPago;
-    }
-
-    public String getEstado() {
-        return estado;
-    }
-
-    public void setEstado(String estado) {
-        this.estado = estado;
     }
 }

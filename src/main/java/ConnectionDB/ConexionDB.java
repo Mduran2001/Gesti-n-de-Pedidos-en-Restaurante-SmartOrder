@@ -2,7 +2,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package Configuracion;
+package ConnectionDB;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -21,7 +21,7 @@ public class ConexionDB {
 
     private static final String USUARIO = "root";
 
-    private static final String PASSWORD = "TuClaveSegura#2026!";
+    private static final String PASSWORD = "Password";
 
     public static Connection conectar() throws SQLException {
 

@@ -12,17 +12,31 @@ public class Mesa {
 
     private int idMesa;
     private int numero;
+    private Integer idUsuario;
     private int capacidad;
     private String estado;
+    private String descripcion;
 
     public Mesa() {
     }
 
-    public Mesa(int idMesa, int numero, int capacidad, String estado) {
+    public Mesa(int idMesa, int numero,
+            int capacidad, String estado) {
+
+        this(idMesa, numero, null,
+                capacidad, estado, null);
+    }
+
+    public Mesa(int idMesa, int numero,
+            Integer idUsuario, int capacidad,
+            String estado, String descripcion) {
+
         this.idMesa = idMesa;
         this.numero = numero;
+        this.idUsuario = idUsuario;
         this.capacidad = capacidad;
         this.estado = estado;
+        this.descripcion = descripcion;
     }
 
     public int getIdMesa() {
@@ -41,6 +55,14 @@ public class Mesa {
         this.numero = numero;
     }
 
+    public Integer getIdUsuario() {
+        return idUsuario;
+    }
+
+    public void setIdUsuario(Integer idUsuario) {
+        this.idUsuario = idUsuario;
+    }
+
     public int getCapacidad() {
         return capacidad;
     }
@@ -55,5 +77,13 @@ public class Mesa {
 
     public void setEstado(String estado) {
         this.estado = estado;
+    }
+
+    public String getDescripcion() {
+        return descripcion;
+    }
+
+    public void setDescripcion(String descripcion) {
+        this.descripcion = descripcion;
     }
 }

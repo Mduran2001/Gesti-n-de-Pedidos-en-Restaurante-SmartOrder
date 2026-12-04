@@ -5,6 +5,7 @@
 package Model;
 
 import java.time.LocalDateTime;
+
 /**
  *
  * @author casti
@@ -18,18 +19,35 @@ public class RegistroAcceso {
     public RegistroAcceso() {
     }
 
-    public RegistroAcceso(int idAcceso, int idUsuario, LocalDateTime fechaHora) {
+    public RegistroAcceso(int idAcceso, int idUsuario,
+            LocalDateTime fechaHora) {
+
         this.idAcceso = idAcceso;
         this.idUsuario = idUsuario;
         this.fechaHora = fechaHora;
     }
 
-    public int getIdAcceso() { return idAcceso; }
-    public void setIdAcceso(int idAcceso) { this.idAcceso = idAcceso; }
+    public int getIdAcceso() {
+        return idAcceso;
+    }
 
-    public int getIdUsuario() { return idUsuario; }
-    public void setIdUsuario(int idUsuario) { this.idUsuario = idUsuario; }
+    public void setIdAcceso(int idAcceso) {
+        this.idAcceso = idAcceso;
+    }
 
-    public LocalDateTime getFechaHora() { return fechaHora; }
-    public void setFechaHora(LocalDateTime fechaHora) { this.fechaHora = fechaHora; }
+    public int getIdUsuario() {
+        return idUsuario;
+    }
+
+    public void setIdUsuario(int idUsuario) {
+        this.idUsuario = idUsuario;
+    }
+
+    public LocalDateTime getFechaHora() {
+        return fechaHora;
+    }
+
+    public void setFechaHora(LocalDateTime fechaHora) {
+        this.fechaHora = fechaHora;
+    }
 }

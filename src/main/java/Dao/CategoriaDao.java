@@ -3,8 +3,10 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package Dao;
+
 import Model.Categoria;
 import java.util.List;
+
 /**
  *
  * @author casti

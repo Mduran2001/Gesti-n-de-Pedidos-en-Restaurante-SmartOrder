@@ -4,7 +4,7 @@
  */
 package DaoImp;
 
-import Configuracion.ConexionDB;
+import ConnectionDB.ConexionDB;
 import Dao.AccesoDao;
 import Model.RegistroAcceso;
 import java.sql.*;
@@ -28,7 +28,6 @@ public class AccesoDaoImp implements AccesoDao {
 
     @Override
     public boolean insertar(RegistroAcceso acceso) {
-        // fecha_hora se llena sola con CURRENT_TIMESTAMP
         String sql = "INSERT INTO registro_acceso (id_usuario) VALUES (?)";
         try (Connection cn = ConexionDB.conectar(); PreparedStatement ps = cn.prepareStatement(sql)) {
             ps.setInt(1, acceso.getIdUsuario());
