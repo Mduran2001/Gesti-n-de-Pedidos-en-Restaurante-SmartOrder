@@ -1,0 +1,201 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package Servicios;
+
+import Dao.UsuarioDao;
+import Model.Usuario;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Objects;
+
+/**
+ *
+ * @author mario
+ */
+public class UsuarioService {
+
+    private final UsuarioDao usuarioDao;
+
+    public UsuarioService(UsuarioDao usuarioDao) {
+        this.usuarioDao = Objects.requireNonNull(usuarioDao);
+    }
+
+    public boolean registrar(Usuario usuario) {
+
+        validarUsuario(usuario);
+
+        Usuario existente = usuarioDao.buscarPorCorreo(
+                usuario.getCorreo());
+
+        if (existente != null) {
+
+            throw new IllegalArgumentException(
+                    "El correo ya esta registrado.");
+        }
+
+        if (usuario.getFechaInicio() == null) {
+
+            usuario.setFechaInicio(LocalDate.now());
+        }
+
+        validarFechas(usuario);
+
+        return usuarioDao.insertar(usuario);
+    }
+
+    public Usuario buscarPorId(int idUsuario) {
+
+        validarId(idUsuario);
+
+        return usuarioDao.buscarPorId(idUsuario);
+    }
+
+    public Usuario buscarPorCorreo(String correo) {
+
+        if (correo == null || correo.isBlank()) {
+
+            throw new IllegalArgumentException(
+                    "Debe ingresar un correo.");
+        }
+
+        return usuarioDao.buscarPorCorreo(correo.trim());
+    }
+
+    public List<Usuario> listar() {
+
+        return usuarioDao.listar();
+    }
+
+    public boolean actualizar(Usuario usuario) {
+
+        validarUsuario(usuario);
+        validarId(usuario.getIdUsuario());
+        validarFechas(usuario);
+
+        Usuario existente = usuarioDao.buscarPorCorreo(
+                usuario.getCorreo());
+
+        if (existente != null
+                && existente.getIdUsuario()
+                != usuario.getIdUsuario()) {
+
+            throw new IllegalArgumentException(
+                    "El correo pertenece a otro usuario.");
+        }
+
+        return usuarioDao.actualizar(usuario);
+    }
+
+    public boolean eliminar(int idUsuario) {
+
+        validarId(idUsuario);
+
+        return usuarioDao.eliminar(idUsuario);
+    }
+
+    public boolean desactivar(int idUsuario) {
+
+        validarId(idUsuario);
+
+        Usuario usuario
+                = usuarioDao.buscarPorId(idUsuario);
+
+        if (usuario == null) {
+            return false;
+        }
+
+        usuario.setFechaFinal(LocalDate.now());
+
+        return usuarioDao.actualizar(usuario);
+    }
+
+    public boolean activar(int idUsuario) {
+
+        validarId(idUsuario);
+
+        Usuario usuario
+                = usuarioDao.buscarPorId(idUsuario);
+
+        if (usuario == null) {
+            return false;
+        }
+
+        usuario.setFechaInicio(LocalDate.now());
+        usuario.setFechaFinal(null);
+
+        return usuarioDao.actualizar(usuario);
+    }
+
+    private void validarUsuario(Usuario usuario) {
+
+        if (usuario == null) {
+
+            throw new IllegalArgumentException(
+                    "Usuario no valido.");
+        }
+
+        if (usuario.getIdRol() <= 0) {
+
+            throw new IllegalArgumentException(
+                    "Debe seleccionar un rol.");
+        }
+
+        if (usuario.getNombre() == null
+                || usuario.getNombre().isBlank()) {
+
+            throw new IllegalArgumentException(
+                    "El nombre es obligatorio.");
+        }
+
+        if (usuario.getApellido() == null
+                || usuario.getApellido().isBlank()) {
+
+            throw new IllegalArgumentException(
+                    "El apellido es obligatorio.");
+        }
+
+        if (usuario.getCorreo() == null
+                || !usuario.getCorreo().trim().matches(
+                        " ")) {
+
+            throw new IllegalArgumentException(
+                    "El correo no es valido.");
+        }
+
+        if (usuario.getContrasena() == null
+                || usuario.getContrasena().isBlank()) {
+
+            throw new IllegalArgumentException(
+                    "La contrasena es obligatoria.");
+        }
+
+        usuario.setNombre(usuario.getNombre().trim());
+        usuario.setApellido(usuario.getApellido().trim());
+        usuario.setCorreo(usuario.getCorreo().trim());
+    }
+
+    private void validarFechas(Usuario usuario) {
+
+        if (usuario.getFechaInicio() != null
+                && usuario.getFechaFinal() != null
+                && usuario.getFechaFinal().isBefore(
+                        usuario.getFechaInicio())) {
+
+            throw new IllegalArgumentException(
+                    "La fecha final no puede ser anterior "
+                    + "a la fecha de inicio.");
+        }
+    }
+
+    private void validarId(int idUsuario) {
+
+        if (idUsuario <= 0) {
+
+            throw new IllegalArgumentException(
+                    "ID de usuario no valido.");
+        }
+    }
+}

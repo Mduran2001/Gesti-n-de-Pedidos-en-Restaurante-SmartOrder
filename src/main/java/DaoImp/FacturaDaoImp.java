@@ -6,7 +6,7 @@ package DaoImp;
 
 import Dao.FacturaDao;
 import Model.Factura;
-import Configuracion.ConexionDB;
+import ConnectionDB.ConexionDB;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;

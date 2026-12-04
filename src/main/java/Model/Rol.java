@@ -3,6 +3,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package Model;
+
 /**
  *
  * @author casti
@@ -11,15 +12,14 @@ public class Rol {
 
     private int idRol;
     private String nombre;
-    private String descripcion;
 
     public Rol() {
+
     }
 
-    public Rol(int idRol, String nombre, String descripcion) {
+    public Rol(int idRol, String nombre) {
         this.idRol = idRol;
         this.nombre = nombre;
-        this.descripcion = descripcion;
     }
 
     public int getIdRol() {
@@ -38,11 +38,4 @@ public class Rol {
         this.nombre = nombre;
     }
 
-    public String getDescripcion() {
-        return descripcion;
-    }
-
-    public void setDescripcion(String descripcion) {
-        this.descripcion = descripcion;
-    }
 }

@@ -4,7 +4,7 @@
  */
 package View;
 
-import Controladores.FacturaController;
+import Controller.FacturaController;
 import DaoImp.FacturaDaoImp;
 import Model.Factura;
 import Servicios.FacturaService;

@@ -3,7 +3,9 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package Model;
-import java.time.LocalDateTime;
+
+import java.time.LocalDate;
+
 /**
  *
  * @author casti
@@ -11,26 +13,29 @@ import java.time.LocalDateTime;
 public class Pedido {
 
     private int idPedido;
-    private int idCliente;
-    private int idUsuario;
-    private int idMesa;
+    private Integer idCliente;
+    private Integer idUsuario;
+    private Integer idMesa;
+    private Integer idReserva;
+    private String tipoPedido;
     private String estado;
-    private double total;
-    private LocalDateTime fechaPedido;
+    private LocalDate fechaPedido;
 
     public Pedido() {
     }
 
-    public Pedido(int idPedido, int idCliente, int idUsuario,
-            int idMesa, String estado, double total,
-            LocalDateTime fechaPedido) {
+    public Pedido(int idPedido, Integer idCliente,
+            Integer idUsuario, Integer idMesa,
+            Integer idReserva, String tipoPedido,
+            String estado, LocalDate fechaPedido) {
 
         this.idPedido = idPedido;
         this.idCliente = idCliente;
         this.idUsuario = idUsuario;
         this.idMesa = idMesa;
+        this.idReserva = idReserva;
+        this.tipoPedido = tipoPedido;
         this.estado = estado;
-        this.total = total;
         this.fechaPedido = fechaPedido;
     }
 
@@ -42,28 +47,44 @@ public class Pedido {
         this.idPedido = idPedido;
     }
 
-    public int getIdCliente() {
+    public Integer getIdCliente() {
         return idCliente;
     }
 
-    public void setIdCliente(int idCliente) {
+    public void setIdCliente(Integer idCliente) {
         this.idCliente = idCliente;
     }
 
-    public int getIdUsuario() {
+    public Integer getIdUsuario() {
         return idUsuario;
     }
 
-    public void setIdUsuario(int idUsuario) {
+    public void setIdUsuario(Integer idUsuario) {
         this.idUsuario = idUsuario;
     }
 
-    public int getIdMesa() {
+    public Integer getIdMesa() {
         return idMesa;
     }
 
-    public void setIdMesa(int idMesa) {
+    public void setIdMesa(Integer idMesa) {
         this.idMesa = idMesa;
+    }
+
+    public Integer getIdReserva() {
+        return idReserva;
+    }
+
+    public void setIdReserva(Integer idReserva) {
+        this.idReserva = idReserva;
+    }
+
+    public String getTipoPedido() {
+        return tipoPedido;
+    }
+
+    public void setTipoPedido(String tipoPedido) {
+        this.tipoPedido = tipoPedido;
     }
 
     public String getEstado() {
@@ -74,19 +95,11 @@ public class Pedido {
         this.estado = estado;
     }
 
-    public double getTotal() {
-        return total;
-    }
-
-    public void setTotal(double total) {
-        this.total = total;
-    }
-
-    public LocalDateTime getFechaPedido() {
+    public LocalDate getFechaPedido() {
         return fechaPedido;
     }
 
-    public void setFechaPedido(LocalDateTime fechaPedido) {
+    public void setFechaPedido(LocalDate fechaPedido) {
         this.fechaPedido = fechaPedido;
     }
 }

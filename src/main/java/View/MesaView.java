@@ -4,7 +4,7 @@
  */
 package View;
 
-import Controladores.MesaController;
+import Controller.MesaController;
 import DaoImp.MesaDaoImp;
 import Model.Mesa;
 import Servicios.MesaService;

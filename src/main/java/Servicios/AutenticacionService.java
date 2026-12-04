@@ -7,7 +7,9 @@ package Servicios;
 import Dao.AccesoDao;
 import Model.RegistroAcceso;
 import Model.Usuario;
+
 import java.util.List;
+import java.util.Objects;
 
 /**
  *
@@ -18,23 +20,42 @@ public class AutenticacionService {
     private final AccesoDao accesoDao;
 
     public AutenticacionService(AccesoDao accesoDao) {
-        this.accesoDao = accesoDao;
+        this.accesoDao = Objects.requireNonNull(accesoDao);
     }
 
     public void registrarIngreso(Usuario usuario) {
-        if (usuario == null) {
-            throw new IllegalArgumentException("Usuario no válido.");
+
+        if (usuario == null || usuario.getIdUsuario() <= 0) {
+
+            throw new IllegalArgumentException(
+                    "Usuario no valido.");
         }
+
         RegistroAcceso acceso = new RegistroAcceso();
+
         acceso.setIdUsuario(usuario.getIdUsuario());
-        accesoDao.insertar(acceso);
+
+        if (!accesoDao.insertar(acceso)) {
+
+            throw new IllegalStateException(
+                    "No se pudo registrar el acceso.");
+        }
     }
 
     public List<RegistroAcceso> listarAccesos() {
+
         return accesoDao.listar();
     }
 
-    public List<RegistroAcceso> listarAccesosDeUsuario(int idUsuario) {
+    public List<RegistroAcceso> listarAccesosDeUsuario(
+            int idUsuario) {
+
+        if (idUsuario <= 0) {
+
+            throw new IllegalArgumentException(
+                    "ID de usuario no valido.");
+        }
+
         return accesoDao.listarPorUsuario(idUsuario);
     }
 }

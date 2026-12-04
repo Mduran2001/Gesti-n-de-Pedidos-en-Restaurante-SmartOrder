@@ -3,6 +3,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package Model;
+
 /**
  *
  * @author casti
@@ -14,19 +15,21 @@ public class Producto {
     private String nombre;
     private String descripcion;
     private double precio;
-    private String estado;
+    private Boolean disponibilidad;
 
     public Producto() {
     }
 
-    public Producto(int idProducto, int idCategoria, String nombre,
-            String descripcion, double precio, String estado) {
+    public Producto(int idProducto, int idCategoria,
+            String nombre, String descripcion,
+            double precio, Boolean disponibilidad) {
+
         this.idProducto = idProducto;
         this.idCategoria = idCategoria;
         this.nombre = nombre;
         this.descripcion = descripcion;
         this.precio = precio;
-        this.estado = estado;
+        this.disponibilidad = disponibilidad;
     }
 
     public int getIdProducto() {
@@ -69,11 +72,11 @@ public class Producto {
         this.precio = precio;
     }
 
-    public String getEstado() {
-        return estado;
+    public Boolean getDisponibilidad() {
+        return disponibilidad;
     }
 
-    public void setEstado(String estado) {
-        this.estado = estado;
+    public void setDisponibilidad(Boolean disponibilidad) {
+        this.disponibilidad = disponibilidad;
     }
 }

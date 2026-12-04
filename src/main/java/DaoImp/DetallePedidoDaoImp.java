@@ -6,7 +6,8 @@ package DaoImp;
 
 import Dao.DetallePedidoDao;
 import Model.DetallePedido;
-import Configuracion.ConexionDB;
+import ConnectionDB.ConexionDB;
+
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;

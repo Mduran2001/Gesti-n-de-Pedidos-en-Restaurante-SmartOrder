@@ -6,8 +6,8 @@ package View;
 
 import javax.swing.*;
 import java.awt.*;
-import Controladores.AutenticacionController;
-import Controladores.LoginController;
+import Controller.AutenticacionController;
+import Controller.LoginController;
 import Servicios.AutenticacionService;
 import Servicios.LoginService;
 import DaoImp.AccesoDaoImp;

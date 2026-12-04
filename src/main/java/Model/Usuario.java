@@ -4,6 +4,8 @@
  */
 package Model;
 
+import java.time.LocalDate;
+
 /**
  *
  * @author casti
@@ -16,14 +18,16 @@ public class Usuario {
     private String apellido;
     private String correo;
     private String contrasena;
-    private String estado;
+    private LocalDate fechaInicio;
+    private LocalDate fechaFinal;
 
     public Usuario() {
     }
 
-    public Usuario(int idUsuario, int idRol, String nombre,
-            String apellido, String correo, String contrasena,
-            String estado) {
+    public Usuario(int idUsuario, int idRol,
+            String nombre, String apellido,
+            String correo, String contrasena,
+            LocalDate fechaInicio, LocalDate fechaFinal) {
 
         this.idUsuario = idUsuario;
         this.idRol = idRol;
@@ -31,7 +35,8 @@ public class Usuario {
         this.apellido = apellido;
         this.correo = correo;
         this.contrasena = contrasena;
-        this.estado = estado;
+        this.fechaInicio = fechaInicio;
+        this.fechaFinal = fechaFinal;
     }
 
     public int getIdUsuario() {
@@ -82,11 +87,19 @@ public class Usuario {
         this.contrasena = contrasena;
     }
 
-    public String getEstado() {
-        return estado;
+    public LocalDate getFechaInicio() {
+        return fechaInicio;
     }
 
-    public void setEstado(String estado) {
-        this.estado = estado;
+    public void setFechaInicio(LocalDate fechaInicio) {
+        this.fechaInicio = fechaInicio;
+    }
+
+    public LocalDate getFechaFinal() {
+        return fechaFinal;
+    }
+
+    public void setFechaFinal(LocalDate fechaFinal) {
+        this.fechaFinal = fechaFinal;
     }
 }
