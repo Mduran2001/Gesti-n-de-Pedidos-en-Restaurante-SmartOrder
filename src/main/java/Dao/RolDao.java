@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package Dao;
 
 import Model.Rol;
@@ -16,6 +12,8 @@ public interface RolDao {
     boolean insertar(Rol rol);
 
     Rol buscarPorId(int idRol);
+
+    Rol buscarPorNombre(String nombre);
 
     List<Rol> listar();
 

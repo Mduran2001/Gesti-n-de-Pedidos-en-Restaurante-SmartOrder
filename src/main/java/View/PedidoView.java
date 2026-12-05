@@ -1,11 +1,5 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package View;
 
-import DaoImp.PedidoDaoImp;
-import Model.Pedido;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
@@ -315,12 +309,6 @@ public class PedidoView extends JPanel {
                 LocalDateTime.now()
         );
         registrarPedido(nuevo);
-
-        try {
-            Pedido pModel = new Pedido(0, 1, 1, Math.max(1, mesa), "Recibido", nuevo.total, LocalDateTime.now());
-            new PedidoDaoImp().insertar(pModel);
-        } catch (RuntimeException ignored) {
-        }
 
         JOptionPane.showMessageDialog(this, "Pedido " + cod + " guardado y enviado a Cocina.");
         txtCodigo.setText("PED-" + (60101 + PEDIDOS.size()));

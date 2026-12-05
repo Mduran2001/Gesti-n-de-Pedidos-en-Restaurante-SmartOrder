@@ -1,18 +1,9 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package View;
 
 import javax.swing.*;
 import java.awt.*;
-import Controller.AutenticacionController;
-import Controller.LoginController;
-import Servicios.AutenticacionService;
-import Servicios.LoginService;
-import DaoImp.AccesoDaoImp;
-import DaoImp.UsuarioDaoImp;
-import Model.Usuario;
+import Controller.SesionController;
+import java.io.IOException;
 /**
  *
  * @author nacho
@@ -115,28 +106,19 @@ public class LoginView extends JFrame {
                 return;
             }
             try {
-                LoginController loginController = new LoginController(
-                        new LoginService(new UsuarioDaoImp()));
-                Usuario usuario = loginController.iniciarSesion(u, p);
+                String error = SesionController.obtener().iniciarSesion(u, p);
                 pass.setText("");
-                if (usuario == null) {
-                    JOptionPane.showMessageDialog(this, "Credenciales incorrectas o usuario inactivo.");
+                if (error != null) {
+                    JOptionPane.showMessageDialog(this, error);
                     return;
-                }
-                UsuarioView.registrarUsuarioEnLista(usuario);
-                try {
-                    new AutenticacionController(
-                            new AutenticacionService(new AccesoDaoImp()))
-                            .registrarIngreso(usuario);
-                } catch (RuntimeException exRegistro) {
-                    exRegistro.printStackTrace();
                 }
                 new MainView().setVisible(true);
                 dispose();
-            } catch (RuntimeException ex) {
-                Throwable causa = ex.getCause() != null ? ex.getCause() : ex;
-                ex.printStackTrace();
-                JOptionPane.showMessageDialog(this, "Error al iniciar sesión: " + causa.getMessage());
+            } catch (IllegalArgumentException ex) {
+                JOptionPane.showMessageDialog(this, ex.getMessage());
+            } catch (IOException ex) {
+                JOptionPane.showMessageDialog(this,
+                        "No se pudo conectar con el servidor. Inicia primero Server.java.\n" + ex.getMessage());
             }
         });
 

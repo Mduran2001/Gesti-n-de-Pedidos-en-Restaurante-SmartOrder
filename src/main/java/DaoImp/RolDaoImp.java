@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package DaoImp;
 
 import Dao.RolDao;
@@ -69,6 +65,30 @@ public class RolDaoImp implements RolDao {
 
             throw new IllegalStateException(
                     "Error al buscar rol", ex);
+        }
+    }
+
+    @Override
+    public Rol buscarPorNombre(String nombre) {
+
+        String sql = "SELECT id_rol, nombre_rol "
+                + "FROM rol WHERE nombre_rol = ? "
+                + "ORDER BY id_rol LIMIT 1";
+
+        try (Connection cn = ConexionDB.conectar();
+             PreparedStatement ps = cn.prepareStatement(sql)) {
+
+            ps.setString(1, nombre);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                return rs.next() ? convertir(rs) : null;
+            }
+
+        } catch (SQLException ex) {
+
+            throw new IllegalStateException(
+                    "Error al buscar rol por nombre", ex);
         }
     }
 

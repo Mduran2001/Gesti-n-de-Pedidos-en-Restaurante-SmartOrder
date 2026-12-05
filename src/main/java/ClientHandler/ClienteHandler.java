@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package ClientHandler;
 
 import Sockets.GestorConexiones;
@@ -142,7 +138,7 @@ public class ClienteHandler implements Runnable {
             return "Solicitud vacia";
         }
 
-        String[] partes = mensaje.split("\\|", -1);
+        String[] partes = mensaje.split("[| ]", -1);
 
         String comando = partes[0]
                 .trim()
@@ -160,7 +156,7 @@ public class ClienteHandler implements Runnable {
                     yield "ADIOS";
                 }
 
-                case "LOGIN", "LOGOUT", "SESION", "REGISTRAR_USUARIO" ->
+                case "LOGIN", "LOGOUT", "SESION", "REGISTRAR_USUARIO", "REGISTRAR_MIEMBRO", "LISTAR_USUARIOS", "LISTAR_ROLES", "ASIGNAR_ROL" ->
 
                     autenticacionHandler.procesar(
                     comando, partes);

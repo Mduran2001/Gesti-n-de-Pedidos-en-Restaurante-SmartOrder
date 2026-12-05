@@ -4,10 +4,6 @@
  */
 package View;
 
-import Controller.FacturaController;
-import DaoImp.FacturaDaoImp;
-import Model.Factura;
-import Servicios.FacturaService;
 import View.MesaView.EstadoMesa;
 import View.PedidoView.PedidoRegistro;
 
@@ -422,17 +418,7 @@ public class CajaView extends JPanel {
             MesaView.setEstadoMesa(mesa, EstadoMesa.LIBRE);
         }
 
-        try {
-            Factura model = new Factura();
-            model.setIdPago(1);
-            model.setIdPedido(extraerNumeroSeguro(codPed, 1));
-            model.setSubtotal(subtotal);
-            model.setImpuestos(impuestos);
-            model.setTotal(total);
-            model.setFechaEmision(LocalDateTime.now());
-            new FacturaController(new FacturaService(new FacturaDaoImp())).registrarFactura(model);
-        } catch (RuntimeException ignored) {
-        }
+   
 
         for (Runnable r : new ArrayList<>(LISTENERS)) {
             r.run();
