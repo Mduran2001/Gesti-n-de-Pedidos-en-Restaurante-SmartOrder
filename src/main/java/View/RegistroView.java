@@ -1,13 +1,9 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package View;
 
 import javax.swing.*;
 import java.awt.*;
-import DaoImp.UsuarioDaoImp;
-import Model.Usuario;
+import Controller.SesionController;
+import java.io.IOException;
 /**
  *
  * @author nacho
@@ -21,7 +17,7 @@ public class RegistroView extends JFrame {
 
         setTitle("Restaurante SmartOrder — Registrar Usuario");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
-        setSize(480, 580);
+        setSize(480, 510);
         setLocationRelativeTo(null);
         setResizable(false);
 
@@ -35,7 +31,7 @@ public class RegistroView extends JFrame {
                 BorderFactory.createEmptyBorder(24, 28, 24, 28)
         ));
         card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
-        card.setPreferredSize(new Dimension(380, 500));
+        card.setPreferredSize(new Dimension(380, 430));
 
         JLabel title = new JLabel("Registro de Usuario");
         title.setFont(new Font("SansSerif", Font.BOLD, 22));
@@ -64,21 +60,6 @@ public class RegistroView extends JFrame {
         pass.setAlignmentX(Component.CENTER_ALIGNMENT);
         card.add(pass);
         card.add(Box.createVerticalStrut(12));
-
-        JLabel lblRol = new JLabel("Rol");
-        lblRol.setFont(new Font("SansSerif", Font.BOLD, 13));
-        lblRol.setAlignmentX(Component.CENTER_ALIGNMENT);
-        card.add(lblRol);
-        card.add(Box.createVerticalStrut(4));
-
-        JComboBox<String> cmbRol = new JComboBox<>(new String[]{"Administrativo", "Mesero", "Cocinero", "Cajero"});
-        cmbRol.setFont(new Font("SansSerif", Font.PLAIN, 14));
-        cmbRol.setBackground(Color.WHITE);
-        cmbRol.setMaximumSize(new Dimension(320, 38));
-        cmbRol.setBorder(BorderFactory.createLineBorder(new Color(195, 203, 214), 1, false));
-        cmbRol.setAlignmentX(Component.CENTER_ALIGNMENT);
-        card.add(cmbRol);
-        card.add(Box.createVerticalStrut(20));
 
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 12, 0));
         buttonPanel.setOpaque(false);
@@ -112,30 +93,26 @@ public class RegistroView extends JFrame {
                 return;
             }
 
-            int idRol = cmbRol.getSelectedIndex() + 1;
-
             try {
-                UsuarioDaoImp dao = new UsuarioDaoImp();
+                // El rol NO se elige aqui: el servidor asigna el rol base.
+                String respuesta = SesionController.obtener()
+                        .registro()
+                        .registrarMiembro(nom, ape, correo, clave);
 
-                if (dao.buscarPorCorreo(correo) != null) {
-                    JOptionPane.showMessageDialog(this, "Ya existe un usuario con ese correo.");
+                if (!respuesta.startsWith("Usuario registrado")) {
+                    JOptionPane.showMessageDialog(this, respuesta);
                     return;
                 }
-
-                Usuario nuevo = new Usuario(0, idRol, nom, ape, correo, clave, "Activo");
-                if (!dao.insertar(nuevo)) {
-                    JOptionPane.showMessageDialog(this, "No se pudo guardar el usuario.");
-                    return;
-                }
-                UsuarioView.registrarUsuarioEnLista(nuevo);
-            } catch (RuntimeException ex) {
-                Throwable causa = ex.getCause() != null ? ex.getCause() : ex;
-                ex.printStackTrace();
-                JOptionPane.showMessageDialog(this, "Error de base de datos: " + causa.getMessage());
+            } catch (IllegalArgumentException ex) {
+                JOptionPane.showMessageDialog(this, ex.getMessage());
+                return;
+            } catch (IOException ex) {
+                JOptionPane.showMessageDialog(this,
+                        "No se pudo conectar con el servidor. Inicia primero Server.java.\n" + ex.getMessage());
                 return;
             }
 
-            JOptionPane.showMessageDialog(this, "Usuario " + correo + " registrado como " + cmbRol.getSelectedItem() + " con éxito.");
+            JOptionPane.showMessageDialog(this, "Cuenta creada para " + correo + ". Ya puedes iniciar sesión.");
             loginView.setVisible(true);
             this.dispose();
         });

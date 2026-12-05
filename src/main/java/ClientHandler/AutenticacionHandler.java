@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package ClientHandler;
 
 import DaoImp.UsuarioDaoImp;
@@ -17,6 +13,7 @@ import Model.Usuario;
 import Model.Rol;
 
 import java.net.Socket;
+import java.util.List;
 import java.time.LocalDate;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
@@ -47,7 +44,8 @@ public class AutenticacionHandler {
                 new AccesoDaoImp());
 
         this.usuarioService = new UsuarioService(
-                new UsuarioDaoImp());
+                new UsuarioDaoImp(),
+                new RolDaoImp());
 
         this.rolService = new RolService(
                 new RolDaoImp());
@@ -68,6 +66,18 @@ public class AutenticacionHandler {
 
             case "REGISTRAR_USUARIO" ->
                 registrarUsuario(partes);
+
+            case "REGISTRAR_MIEMBRO" ->
+                registrarMiembro(partes);
+
+            case "LISTAR_USUARIOS" ->
+                listarUsuarios();
+
+            case "LISTAR_ROLES" ->
+                listarRoles();
+
+            case "ASIGNAR_ROL" ->
+                asignarRol(partes);
 
             default ->
                 "Error Comando no reconocido";
@@ -163,6 +173,108 @@ public class AutenticacionHandler {
         }
 
         return "No se pudo registrar el usuario";
+    }
+
+    private String registrarMiembro(String[] partes) {
+
+        if (!socket.getInetAddress().isLoopbackAddress()) {
+            return "Error, registro no habilitado";
+        }
+
+        if (partes.length != 5) {
+            return "Error, formato incorrecto";
+        }
+
+        try {
+
+            boolean creado = usuarioService.registrarMiembro(
+                    decodificar(partes[1]),
+                    decodificar(partes[2]),
+                    decodificar(partes[3]),
+                    decodificar(partes[4]));
+
+            return creado
+                    ? "Usuario registrado correctamente"
+                    : "No se pudo registrar el usuario";
+
+        } catch (IllegalArgumentException e) {
+
+            return "Error, " + e.getMessage();
+        }
+    }
+
+    private String listarUsuarios() {
+
+        if (!esAdministrador()) {
+            return "Error, no tienes los permisos";
+        }
+
+        List<Usuario> usuarios = usuarioService.listar();
+
+        StringBuilder respuesta = new StringBuilder("OK");
+
+        boolean primero = true;
+
+        for (Usuario u : usuarios) {
+
+            respuesta.append(primero ? "" : ";");
+            primero = false;
+
+            respuesta.append(u.getIdUsuario()).append(" ")
+                    .append(u.getIdRol()).append(" ")
+                    .append(codificar(u.getNombre())).append(" ")
+                    .append(codificar(u.getApellido())).append(" ")
+                    .append(codificar(u.getCorreo()));
+        }
+
+        return respuesta.toString();
+    }
+
+    private String listarRoles() {
+
+        if (!esAdministrador()) {
+            return "Error, no tienes los permisos";
+        }
+
+        StringBuilder respuesta = new StringBuilder("OK");
+
+        boolean primero = true;
+
+        for (Rol r : rolService.listarRoles()) {
+
+            respuesta.append(primero ? "" : ";");
+            primero = false;
+
+            respuesta.append(r.getIdRol()).append(" ")
+                    .append(codificar(r.getNombre()));
+        }
+
+        return respuesta.toString();
+    }
+
+    private String asignarRol(String[] partes) {
+
+        if (!esAdministrador()) {
+            return "Error, no tienes los permisos";
+        }
+
+        if (partes.length != 3) {
+            return "Error, formato incorrecto";
+        }
+
+        try {
+
+            int idUsuario = Integer.parseInt(partes[1]);
+            int idRol = Integer.parseInt(partes[2]);
+
+            return usuarioService.asignarRol(idUsuario, idRol)
+                    ? "Rol asignado correctamente"
+                    : "No se pudo asignar el rol";
+
+        } catch (IllegalArgumentException e) {
+
+            return "Error, " + e.getMessage();
+        }
     }
 
     public boolean existeSesionActiva() {

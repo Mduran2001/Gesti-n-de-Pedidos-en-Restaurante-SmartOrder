@@ -1,10 +1,8 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package Servicios;
 
+import Dao.RolDao;
 import Dao.UsuarioDao;
+import Model.Rol;
 import Model.Usuario;
 
 import java.time.LocalDate;
@@ -18,9 +16,100 @@ import java.util.Objects;
 public class UsuarioService {
 
     private final UsuarioDao usuarioDao;
+    private final RolDao rolDao;
 
     public UsuarioService(UsuarioDao usuarioDao) {
+        this(usuarioDao, null);
+    }
+
+    public UsuarioService(UsuarioDao usuarioDao, RolDao rolDao) {
         this.usuarioDao = Objects.requireNonNull(usuarioDao);
+        this.rolDao = rolDao;
+    }
+
+    /**
+     * Registro publico: el rol nunca viene del cliente, siempre se
+     * asigna el rol base (el de menor privilegio).
+     */
+    public boolean registrarMiembro(String nombre, String apellido,
+            String correo, String contrasena) {
+
+        Rol rolBase = new RolService(exigirRolDao()).obtenerRolBase();
+
+        Usuario usuario = new Usuario();
+        usuario.setIdRol(rolBase.getIdRol());
+        usuario.setNombre(nombre);
+        usuario.setApellido(apellido);
+        usuario.setCorreo(correo);
+        usuario.setContrasena(contrasena);
+
+        return registrar(usuario);
+    }
+
+    /**
+     * Cambia el rol de un usuario. Solo debe invocarse desde una
+     * operacion ya autorizada como Administrador.
+     */
+    public boolean asignarRol(int idUsuarioObjetivo, int idRolNuevo) {
+
+        validarId(idUsuarioObjetivo);
+
+        RolDao dao = exigirRolDao();
+
+        Rol rolNuevo = dao.buscarPorId(idRolNuevo);
+
+        if (rolNuevo == null) {
+
+            throw new IllegalArgumentException(
+                    "El rol seleccionado no existe.");
+        }
+
+        Usuario objetivo = usuarioDao.buscarPorId(idUsuarioObjetivo);
+
+        if (objetivo == null) {
+
+            throw new IllegalArgumentException(
+                    "El usuario no existe.");
+        }
+
+        if (objetivo.getIdRol() == idRolNuevo) {
+
+            return true;
+        }
+
+        Rol rolAdmin = dao.buscarPorNombre(
+                RolService.ROL_ADMINISTRADOR);
+
+        // Proteccion: nunca dejar el sistema sin administradores.
+        if (rolAdmin != null
+                && objetivo.getIdRol() == rolAdmin.getIdRol()
+                && idRolNuevo != rolAdmin.getIdRol()) {
+
+            long admins = usuarioDao.listar().stream()
+                    .filter(u -> u.getIdRol() == rolAdmin.getIdRol())
+                    .count();
+
+            if (admins <= 1) {
+
+                throw new IllegalArgumentException(
+                        "No se puede quitar el ultimo administrador.");
+            }
+        }
+
+        objetivo.setIdRol(idRolNuevo);
+
+        return usuarioDao.actualizar(objetivo);
+    }
+
+    private RolDao exigirRolDao() {
+
+        if (rolDao == null) {
+
+            throw new IllegalStateException(
+                    "UsuarioService requiere RolDao para esta operacion.");
+        }
+
+        return rolDao;
     }
 
     public boolean registrar(Usuario usuario) {
@@ -159,7 +248,7 @@ public class UsuarioService {
 
         if (usuario.getCorreo() == null
                 || !usuario.getCorreo().trim().matches(
-                        " ")) {
+                        "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) {
 
             throw new IllegalArgumentException(
                     "El correo no es valido.");

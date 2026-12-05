@@ -21,7 +21,7 @@ public class ConexionDB {
 
     private static final String USUARIO = "root";
 
-    private static final String PASSWORD = "Password";
+    private static final String PASSWORD = "1234";
 
     public static Connection conectar() throws SQLException {
 

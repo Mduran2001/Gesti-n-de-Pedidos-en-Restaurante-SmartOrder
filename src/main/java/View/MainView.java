@@ -1,9 +1,6 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package View;
 
+import Controller.SesionController;
 import View.CajaView.FacturaRegistro;
 import View.MesaView.EstadoMesa;
 
@@ -26,7 +23,8 @@ public class MainView extends JFrame {
     private final JLabel lblKpiVentasHoy = new JLabel();
     private final JPanel recentOrdersBox = new JPanel();
 
-    private final UsuarioView usuarioView = new UsuarioView();
+    private final boolean esAdmin = SesionController.obtener().esAdministrador();
+    private final UsuarioView usuarioView = esAdmin ? new UsuarioView() : null;
     private final MenuView menuView = new MenuView();
     private final MesaView mesaView = new MesaView();
     private final PedidoView pedidoView = new PedidoView();
@@ -45,7 +43,9 @@ public class MainView extends JFrame {
         add(buildSidebar(), BorderLayout.WEST);
 
         pages.add(buildDashboardPage(), "DashBoard");
-        pages.add(usuarioView, "Usuarios");
+        if (usuarioView != null) {
+            pages.add(usuarioView, "Usuarios");
+        }
         pages.add(menuView, "Menu");
         pages.add(mesaView, "Mesas");
         pages.add(pedidoView, "Pedidos");
@@ -84,7 +84,17 @@ public class MainView extends JFrame {
         sub.setBorder(BorderFactory.createEmptyBorder(0, 8, 22, 8));
         sidebar.add(sub);
 
-        String[] sections = {"DashBoard", "Usuarios", "Menu", "Mesas", "Pedidos", "Cocina", "Caja"};
+        JLabel sesion = new JLabel(SesionController.obtener().getNombreCompleto()
+                + (esAdmin ? " · Administrador" : ""));
+        sesion.setForeground(new Color(209, 213, 219));
+        sesion.setFont(new Font("SansSerif", Font.PLAIN, 12));
+        sesion.setAlignmentX(Component.LEFT_ALIGNMENT);
+        sesion.setBorder(BorderFactory.createEmptyBorder(0, 8, 14, 8));
+        sidebar.add(sesion);
+
+        String[] sections = esAdmin
+                ? new String[]{"DashBoard", "Usuarios", "Menu", "Mesas", "Pedidos", "Cocina", "Caja"}
+                : new String[]{"DashBoard", "Menu", "Mesas", "Pedidos", "Cocina", "Caja"};
         for (String s : sections) {
             JButton b = new JButton(s);
             b.setHorizontalAlignment(SwingConstants.LEFT);
@@ -115,6 +125,7 @@ public class MainView extends JFrame {
         exit.setBorder(BorderFactory.createEmptyBorder(10, 14, 10, 14));
         exit.setAlignmentX(Component.LEFT_ALIGNMENT);
         exit.addActionListener(e -> {
+            SesionController.obtener().cerrarSesion();
             new LoginView().setVisible(true);
             dispose();
         });
@@ -125,7 +136,9 @@ public class MainView extends JFrame {
 
     private void showSection(String name) {
         if ("Usuarios".equals(name)) {
-            usuarioView.refrescar();
+            if (usuarioView != null) {
+                usuarioView.refrescar();
+            }
         } else if ("Pedidos".equals(name)) {
             pedidoView.refrescar();
         } else if ("Cocina".equals(name)) {

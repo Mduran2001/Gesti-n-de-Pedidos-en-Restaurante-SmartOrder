@@ -4,13 +4,12 @@
  */
 package View;
 
-import Controller.MesaController;
-import DaoImp.MesaDaoImp;
-import Model.Mesa;
-import Servicios.MesaService;
+import Controller.MesaConsultaController.MesaItem;
+import Controller.SesionController;
 
 import javax.swing.*;
 import java.awt.*;
+import java.io.IOException;
 import java.util.*;
 import java.util.List;
 /**
@@ -281,21 +280,21 @@ public class MesaView extends JPanel {
         else if (sel == 2) setEstadoMesa(numMesa, EstadoMesa.OCUPADA);
     }
 
-    private void cargarMesasDesdeBD() {
+        private void cargarMesasDesdeBD() {
         try {
-            List<Mesa> lista = new MesaController(new MesaService(new MesaDaoImp())).listarMesas();
+            List<MesaItem> lista = SesionController.obtener().mesas().listar();
             if (lista != null && !lista.isEmpty()) {
-                for (Mesa m : lista) {
-                    int n = m.getNumero() > 0 ? m.getNumero() : m.getIdMesa();
+                for (MesaItem m : lista) {
+                    int n = m.numero() > 0 ? m.numero() : m.idMesa();
                     if (n >= 1 && n <= 24) {
-                        setEstadoMesa(n, EstadoMesa.fromString(m.getEstado()));
+                        setEstadoMesa(n, EstadoMesa.fromString(m.estado()));
                     }
                 }
                 JOptionPane.showMessageDialog(this, "Mesas sincronizadas desde BD (" + lista.size() + " registros).");
             } else {
                 JOptionPane.showMessageDialog(this, "No hay mesas registradas en la BD.");
             }
-        } catch (RuntimeException ex) {
+        } catch (IOException | RuntimeException ex) {
             JOptionPane.showMessageDialog(this, "No se pudo consultar la BD: " + ex.getMessage());
         }
     }

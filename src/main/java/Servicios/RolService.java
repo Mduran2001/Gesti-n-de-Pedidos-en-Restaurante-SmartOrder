@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package Servicios;
 
 import Dao.RolDao;
@@ -15,6 +11,9 @@ import java.util.Objects;
  * @author mario
  */
 public class RolService {
+
+    public static final String ROL_ADMINISTRADOR = "Administrador";
+    public static final String ROL_BASE = "Mesero";
 
     private final RolDao rolDao;
 
@@ -34,6 +33,20 @@ public class RolService {
         validarId(idRol);
 
         return rolDao.buscarPorId(idRol);
+    }
+
+    public Rol obtenerRolBase() {
+
+        Rol rol = rolDao.buscarPorNombre(ROL_BASE);
+
+        if (rol == null) {
+
+            throw new IllegalStateException(
+                    "No existe el rol base '" + ROL_BASE
+                    + "'. Ejecute el script 01_roles_y_admin.sql.");
+        }
+
+        return rol;
     }
 
     public List<Rol> listarRoles() {

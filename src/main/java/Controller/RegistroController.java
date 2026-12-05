@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package Controller;
 
 import Sockets.ClienteSocket;
@@ -12,6 +8,8 @@ import java.util.Base64;
 import java.util.Objects;
 
 /**
+ * Registro publico de miembros. El cliente NO envia rol: el servidor
+ * asigna siempre el rol base (el de menor privilegio).
  *
  * @author mario
  */
@@ -24,18 +22,11 @@ public class RegistroController {
         this.cliente = Objects.requireNonNull(cliente);
     }
 
-    public String registrarUsuario(
-            int idRol,
+    public String registrarMiembro(
             String nombre,
             String apellido,
             String correo,
             String contrasena) throws IOException {
-
-        if (idRol <= 0) {
-
-            throw new IllegalArgumentException(
-                    "Debe seleccionar un rol.");
-        }
 
         if (nombre == null || nombre.isBlank()) {
 
@@ -61,11 +52,10 @@ public class RegistroController {
                     "Debe ingresar la contrasena.");
         }
 
-        String solicitud = "REGISTRAR_USUARIO "
-                + idRol + " "
-                + codificar(nombre.trim()) + " "
-                + codificar(apellido.trim()) + " "
-                + codificar(correo.trim()) + " "
+        String solicitud = "REGISTRAR_MIEMBRO|"
+                + codificar(nombre.trim()) + "|"
+                + codificar(apellido.trim()) + "|"
+                + codificar(correo.trim()) + "|"
                 + codificar(contrasena);
 
         return cliente.enviar(solicitud);
