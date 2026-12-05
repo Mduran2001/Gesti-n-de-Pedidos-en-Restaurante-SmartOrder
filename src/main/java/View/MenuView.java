@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package View;
 
 import javax.swing.*;
@@ -9,6 +5,8 @@ import javax.swing.border.EmptyBorder;
 import javax.swing.border.LineBorder;
 import java.awt.*;
 import java.net.URL;
+import java.util.HashMap;
+import java.util.Map;
 /**
  *
  * @author nacho
@@ -23,6 +21,29 @@ public class MenuView extends JPanel {
     private final Color COLOR_TEXTO_SEC = new Color(100, 110, 128);
     private final Color COLOR_ACENTO = new Color(37, 99, 235);
 
+    private final Map<String, JLabel> etiquetasCantidad = new HashMap<>();
+    private final JLabel lblResumen = new JLabel();
+    private Runnable irAPedidos;
+
+    public void setOnIrAPedidos(Runnable accion) {
+        this.irAPedidos = accion;
+    }
+
+    private static double parsePrecio(String texto) {
+        String digitos = texto.replaceAll("[^0-9]", "");
+        return digitos.isEmpty() ? 0 : Double.parseDouble(digitos);
+    }
+
+    private void actualizarResumen() {
+        int n = PedidoView.getCantidadPlatillosBorrador();
+        lblResumen.setText("Pedido en curso: " + n + (n == 1 ? " platillo" : " platillos")
+                + " · " + PedidoView.formatearColones(PedidoView.getSubtotalBorrador()));
+        for (Map.Entry<String, JLabel> e : etiquetasCantidad.entrySet()) {
+            int c = PedidoView.getCantidadDe(e.getKey());
+            e.getValue().setText(c > 0 ? "En el pedido: x" + c : " ");
+        }
+    }
+
     public MenuView() {
         setBackground(COLOR_FONDO);
         setBorder(new EmptyBorder(28, 32, 28, 32));
@@ -31,7 +52,41 @@ public class MenuView extends JPanel {
         JLabel title = new JLabel("Menú del Día");
         title.setFont(new Font("SansSerif", Font.BOLD, 24));
         title.setForeground(COLOR_TEXTO);
-        add(title, BorderLayout.NORTH);
+
+        lblResumen.setFont(new Font("SansSerif", Font.BOLD, 14));
+        lblResumen.setForeground(COLOR_TEXTO);
+
+        JButton btnVaciar = new JButton("Vaciar");
+        btnVaciar.setFont(new Font("SansSerif", Font.BOLD, 13));
+        btnVaciar.setBackground(new Color(238, 242, 247));
+        btnVaciar.setForeground(COLOR_TEXTO);
+        btnVaciar.setFocusPainted(false);
+        btnVaciar.setBorder(BorderFactory.createCompoundBorder(
+                new LineBorder(new Color(200, 206, 216), 1, false),
+                new EmptyBorder(8, 14, 8, 14)));
+        btnVaciar.addActionListener(e -> PedidoView.vaciarBorrador());
+
+        JButton btnVer = new JButton("Ver pedido →");
+        btnVer.setFont(new Font("SansSerif", Font.BOLD, 13));
+        btnVer.setBackground(COLOR_ACENTO);
+        btnVer.setForeground(Color.WHITE);
+        btnVer.setFocusPainted(false);
+        btnVer.setBorder(new EmptyBorder(9, 16, 9, 16));
+        btnVer.addActionListener(e -> {
+            if (irAPedidos != null) irAPedidos.run();
+        });
+
+        JPanel resumenBox = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        resumenBox.setOpaque(false);
+        resumenBox.add(lblResumen);
+        resumenBox.add(btnVaciar);
+        resumenBox.add(btnVer);
+
+        JPanel header = new JPanel(new BorderLayout());
+        header.setOpaque(false);
+        header.add(title, BorderLayout.WEST);
+        header.add(resumenBox, BorderLayout.EAST);
+        add(header, BorderLayout.NORTH);
 
         String[][] platos = {
             {"Pizza Pepperoni", "Masa artesanal, salsa de tomate y mozzarella", "₡7,900"},
@@ -102,12 +157,42 @@ public class MenuView extends JPanel {
             info.add(Box.createVerticalStrut(4));
             info.add(lblDesc);
             info.add(Box.createVerticalGlue());
-            info.add(lblPrecio);
+
+            JLabel lblCantidad = new JLabel(" ");
+            lblCantidad.setFont(new Font("SansSerif", Font.BOLD, 12));
+            lblCantidad.setForeground(new Color(22, 163, 74));
+            etiquetasCantidad.put(plato[0], lblCantidad);
+
+            JButton btnAgregar = new JButton("+ Agregar");
+            btnAgregar.setFont(new Font("SansSerif", Font.BOLD, 12));
+            btnAgregar.setBackground(COLOR_ACENTO);
+            btnAgregar.setForeground(Color.WHITE);
+            btnAgregar.setFocusPainted(false);
+            btnAgregar.setBorder(new EmptyBorder(7, 12, 7, 12));
+            final String nombrePlato = plato[0];
+            final double precioPlato = parsePrecio(plato[2]);
+            btnAgregar.addActionListener(e -> PedidoView.agregarPlatillo(nombrePlato, precioPlato));
+
+            JPanel filaPrecio = new JPanel(new BorderLayout(8, 0));
+            filaPrecio.setOpaque(false);
+            filaPrecio.setAlignmentX(Component.LEFT_ALIGNMENT);
+            filaPrecio.add(lblPrecio, BorderLayout.WEST);
+            filaPrecio.add(btnAgregar, BorderLayout.EAST);
+
+            lblCantidad.setAlignmentX(Component.LEFT_ALIGNMENT);
+            lblNombre.setAlignmentX(Component.LEFT_ALIGNMENT);
+            lblDesc.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+            info.add(lblCantidad);
+            info.add(filaPrecio);
 
             card.add(info, BorderLayout.CENTER);
             grid.add(card);
         }
 
         add(grid, BorderLayout.CENTER);
+
+        PedidoView.addBorradorListener(this::actualizarResumen);
+        actualizarResumen();
     }
 }

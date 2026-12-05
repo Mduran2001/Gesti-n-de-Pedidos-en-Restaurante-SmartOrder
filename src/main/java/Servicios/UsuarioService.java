@@ -27,10 +27,7 @@ public class UsuarioService {
         this.rolDao = rolDao;
     }
 
-    /**
-     * Registro publico: el rol nunca viene del cliente, siempre se
-     * asigna el rol base (el de menor privilegio).
-     */
+   
     public boolean registrarMiembro(String nombre, String apellido,
             String correo, String contrasena) {
 
@@ -46,10 +43,7 @@ public class UsuarioService {
         return registrar(usuario);
     }
 
-    /**
-     * Cambia el rol de un usuario. Solo debe invocarse desde una
-     * operacion ya autorizada como Administrador.
-     */
+   
     public boolean asignarRol(int idUsuarioObjetivo, int idRolNuevo) {
 
         validarId(idUsuarioObjetivo);
@@ -80,7 +74,6 @@ public class UsuarioService {
         Rol rolAdmin = dao.buscarPorNombre(
                 RolService.ROL_ADMINISTRADOR);
 
-        // Proteccion: nunca dejar el sistema sin administradores.
         if (rolAdmin != null
                 && objetivo.getIdRol() == rolAdmin.getIdRol()
                 && idRolNuevo != rolAdmin.getIdRol()) {

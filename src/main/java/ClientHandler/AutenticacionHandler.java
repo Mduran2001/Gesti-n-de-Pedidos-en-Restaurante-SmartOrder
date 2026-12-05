@@ -343,16 +343,20 @@ public class AutenticacionHandler {
         usuarioAutenticado = null;
     }
 
-    private String respuestaUsuario(Usuario usuario) {
+       private String respuestaUsuario(Usuario usuario) {
+
+        Rol rol = rolService.buscarRol(usuario.getIdRol());
+
+        String nombreRol = rol == null ? "" : rol.getNombre();
 
         return "OK"
                 + usuario.getIdUsuario() + " "
                 + usuario.getIdRol() + " "
                 + codificar(usuario.getNombre()) + " "
                 + codificar(usuario.getApellido()) + " "
-                + codificar(usuario.getCorreo());
+                + codificar(usuario.getCorreo()) + " "
+                + codificar(nombreRol);
     }
-
     private String codificar(String valor) {
 
         return Base64.getEncoder().encodeToString(

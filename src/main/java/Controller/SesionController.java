@@ -25,6 +25,7 @@ public final class SesionController {
     private int idUsuario;
     private String nombreCompleto = "";
     private String correo = "";
+    private String rol = "";
 
     private SesionController() {
     }
@@ -82,9 +83,9 @@ public final class SesionController {
         nombreCompleto = (decodificar(t[2]) + " "
                 + decodificar(t[3])).trim();
         this.correo = decodificar(t[4]);
+        this.rol = t.length >= 6 ? decodificar(t[5]) : "";
         autenticado = true;
 
-    
         administrador = consultarSiEsAdministrador(c);
 
         return null;
@@ -104,7 +105,7 @@ public final class SesionController {
                 cliente.desconectar();
 
             } catch (IOException ignorada) {
-             
+
             }
         }
 
@@ -121,6 +122,30 @@ public final class SesionController {
     public synchronized boolean esAdministrador() {
 
         return autenticado && administrador;
+    }
+
+    public synchronized String getRol() {
+
+        return rol;
+    }
+
+    public synchronized boolean esCliente() {
+
+        return autenticado && "Cliente".equalsIgnoreCase(rol);
+    }
+
+    public synchronized boolean esCocinero() {
+
+        return autenticado && "Cocinero".equalsIgnoreCase(rol);
+    }
+
+    /**
+     * Quien puede cambiar el estado de los pedidos en Cocina
+     * (En preparacion / Listo / Cerrar pedido).
+     */
+    public synchronized boolean puedeGestionarCocina() {
+
+        return esAdministrador() || esCocinero();
     }
 
     public synchronized int getIdUsuario() {
@@ -159,6 +184,7 @@ public final class SesionController {
         idUsuario = 0;
         nombreCompleto = "";
         correo = "";
+        rol = "";
     }
 
     private String decodificar(String valor) {

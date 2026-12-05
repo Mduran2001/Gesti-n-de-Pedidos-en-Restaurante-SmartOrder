@@ -1,9 +1,6 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package View;
 
+import Controller.SesionController;
 import View.PedidoView.PedidoRegistro;
 
 import javax.swing.*;
@@ -13,6 +10,11 @@ import java.awt.*;
  * @author nacho
  */
 public class CocinaView extends JPanel {
+
+    private static final String RECIBIDO = "Recibido";
+    private static final String EN_PREPARACION = "En preparación";
+    private static final String LISTO = "Listo";
+    private static final String ENTREGADO = "Entregado";
 
     private final JPanel grid;
 
@@ -26,7 +28,10 @@ public class CocinaView extends JPanel {
         JLabel title = new JLabel("Cocina — Comandas en Tiempo Real");
         title.setFont(new Font("SansSerif", Font.BOLD, 24));
         title.setForeground(new Color(23, 28, 38));
-        JLabel sub = new JLabel("Revisa el N° de pedido, mesa y detalle, y actualiza el estado a En preparación o Listo.");
+        boolean gestiona = SesionController.obtener().puedeGestionarCocina();
+        JLabel sub = new JLabel(gestiona
+                ? "Revisa el N° de pedido, mesa y detalle, y actualiza el estado: En preparación, Listo o Cerrar pedido."
+                : "Aquí puedes ver en qué estado va tu pedido.");
         sub.setFont(new Font("SansSerif", Font.PLAIN, 14));
         sub.setForeground(new Color(100, 110, 128));
         header.add(title, BorderLayout.NORTH);
@@ -47,7 +52,16 @@ public class CocinaView extends JPanel {
 
     public void refrescar() {
         grid.removeAll();
+        boolean gestiona = SesionController.obtener().puedeGestionarCocina();
+        // primero los pedidos activos y al final los ya entregados
+        java.util.List<PedidoRegistro> ordenados = new java.util.ArrayList<>();
         for (PedidoRegistro p : PedidoView.getPedidos()) {
+            if (!ENTREGADO.equalsIgnoreCase(p.estado)) ordenados.add(p);
+        }
+        for (PedidoRegistro p : PedidoView.getPedidos()) {
+            if (ENTREGADO.equalsIgnoreCase(p.estado)) ordenados.add(p);
+        }
+        for (PedidoRegistro p : ordenados) {
             JPanel card = new JPanel(new BorderLayout(0, 10));
             card.setBackground(Color.WHITE);
             card.setBorder(BorderFactory.createCompoundBorder(
@@ -60,7 +74,9 @@ public class CocinaView extends JPanel {
 
             JLabel lblEstado = new JLabel(p.estado.toUpperCase());
             lblEstado.setFont(new Font("SansSerif", Font.BOLD, 13));
-            if ("Listo".equalsIgnoreCase(p.estado)) {
+            if (ENTREGADO.equalsIgnoreCase(p.estado)) {
+                lblEstado.setForeground(new Color(107, 114, 128));
+            } else if (LISTO.equalsIgnoreCase(p.estado)) {
                 lblEstado.setForeground(new Color(22, 163, 74));
             } else if ("En preparación".equalsIgnoreCase(p.estado)) {
                 lblEstado.setForeground(new Color(217, 119, 6));
@@ -99,40 +115,51 @@ public class CocinaView extends JPanel {
             body.add(lblDet);
             card.add(body, BorderLayout.CENTER);
 
-            JPanel btnRow = new JPanel(new GridLayout(1, 2, 8, 0));
-            btnRow.setOpaque(false);
+            // Solo Cocinero y Administrador pueden cambiar el estado.
+            // El resto (por ejemplo Cliente) solo ve en que estado va.
+            if (gestiona) {
+                JPanel btnRow = new JPanel(new GridLayout(1, 3, 6, 0));
+                btnRow.setOpaque(false);
 
-            JButton btnPrep = new JButton("En preparación");
-            btnPrep.setFont(new Font("SansSerif", Font.BOLD, 12));
-            btnPrep.setFocusPainted(false);
-            btnPrep.setBackground(new Color(254, 243, 199));
-            btnPrep.setForeground(new Color(146, 64, 14));
-            btnPrep.setBorder(BorderFactory.createCompoundBorder(
-                    BorderFactory.createLineBorder(new Color(217, 119, 6), 1, false),
-                    BorderFactory.createEmptyBorder(8, 8, 8, 8)
-            ));
-            btnPrep.setEnabled(!"En preparación".equalsIgnoreCase(p.estado));
-            btnPrep.addActionListener(e -> PedidoView.actualizarEstadoPedido(p.codigo, "En preparación"));
+                String estado = p.estado == null ? RECIBIDO : p.estado;
 
-            JButton btnListo = new JButton("Marcar Listo");
-            btnListo.setFont(new Font("SansSerif", Font.BOLD, 12));
-            btnListo.setFocusPainted(false);
-            btnListo.setBackground(new Color(220, 252, 231));
-            btnListo.setForeground(new Color(20, 83, 45));
-            btnListo.setBorder(BorderFactory.createCompoundBorder(
-                    BorderFactory.createLineBorder(new Color(22, 163, 74), 1, false),
-                    BorderFactory.createEmptyBorder(8, 8, 8, 8)
-            ));
-            btnListo.setEnabled(!"Listo".equalsIgnoreCase(p.estado));
-            btnListo.addActionListener(e -> PedidoView.actualizarEstadoPedido(p.codigo, "Listo"));
+                JButton btnPrep = crearBoton("En preparación",
+                        new Color(254, 243, 199), new Color(146, 64, 14), new Color(217, 119, 6));
+                btnPrep.setEnabled(RECIBIDO.equalsIgnoreCase(estado));
+                btnPrep.addActionListener(e -> PedidoView.actualizarEstadoPedido(p.codigo, EN_PREPARACION));
 
-            btnRow.add(btnPrep);
-            btnRow.add(btnListo);
-            card.add(btnRow, BorderLayout.SOUTH);
+                JButton btnListo = crearBoton("Marcar Listo",
+                        new Color(220, 252, 231), new Color(20, 83, 45), new Color(22, 163, 74));
+                btnListo.setEnabled(RECIBIDO.equalsIgnoreCase(estado) || EN_PREPARACION.equalsIgnoreCase(estado));
+                btnListo.addActionListener(e -> PedidoView.actualizarEstadoPedido(p.codigo, LISTO));
+
+                JButton btnCerrar = crearBoton("Cerrar pedido",
+                        new Color(229, 231, 235), new Color(31, 41, 55), new Color(107, 114, 128));
+                btnCerrar.setEnabled(LISTO.equalsIgnoreCase(estado));
+                btnCerrar.addActionListener(e -> PedidoView.actualizarEstadoPedido(p.codigo, ENTREGADO));
+
+                btnRow.add(btnPrep);
+                btnRow.add(btnListo);
+                btnRow.add(btnCerrar);
+                card.add(btnRow, BorderLayout.SOUTH);
+            }
 
             grid.add(card);
         }
         grid.revalidate();
         grid.repaint();
+    }
+
+    private JButton crearBoton(String texto, Color fondo, Color letra, Color borde) {
+        JButton b = new JButton(texto);
+        b.setFont(new Font("SansSerif", Font.BOLD, 12));
+        b.setFocusPainted(false);
+        b.setBackground(fondo);
+        b.setForeground(letra);
+        b.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(borde, 1, false),
+                BorderFactory.createEmptyBorder(8, 6, 8, 6)
+        ));
+        return b;
     }
 }
