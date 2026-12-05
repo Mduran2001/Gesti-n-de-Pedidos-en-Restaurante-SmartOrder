@@ -257,14 +257,34 @@ public class MesaView extends JPanel {
         gridPanel.repaint();
     }
 
-    private void clickMesa(int numMesa, EstadoMesa actual) {
+       private void clickMesa(int numMesa, EstadoMesa actual) {
         if (brochaSeleccionada != null) {
             setEstadoMesa(numMesa, brochaSeleccionada);
             lblInfo.setText("Mesa " + numMesa + " marcada como " + brochaSeleccionada.getLabel() + ".");
             return;
         }
+        if (actual == EstadoMesa.OCUPADA) {
+            String[] op = {"Liberar mesa (Libre)", "Marcar Reservada", "Dejar Ocupada"};
+            int r = JOptionPane.showOptionDialog(
+                    this,
+                    "La Mesa #" + numMesa + " está ocupada.\n¿Ya se desocupó?",
+                    "Mesa #" + numMesa,
+                    JOptionPane.DEFAULT_OPTION,
+                    JOptionPane.QUESTION_MESSAGE,
+                    null,
+                    op,
+                    op[0]
+            );
+            if (r == 0) {
+                setEstadoMesa(numMesa, EstadoMesa.LIBRE);
+                lblInfo.setText("Mesa " + numMesa + " liberada.");
+            } else if (r == 1) {
+                setEstadoMesa(numMesa, EstadoMesa.RESERVADA);
+            }
+            return;
+        }
         String[] opciones = {"Verde — Libre", "Amarillo — Reservada", "Rojo — Ocupada"};
-        int def = actual == EstadoMesa.LIBRE ? 0 : (actual == EstadoMesa.RESERVADA ? 1 : 2);
+        int def = actual == EstadoMesa.LIBRE ? 0 : 1;
         int sel = JOptionPane.showOptionDialog(
                 this,
                 "Selecciona el estado para la Mesa #" + numMesa + "\nEstado actual: " + actual.getLabel(),

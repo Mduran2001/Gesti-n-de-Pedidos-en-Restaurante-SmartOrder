@@ -8,8 +8,10 @@ import java.text.NumberFormat;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 /**
  *
  * @author nacho
@@ -45,6 +47,11 @@ public class PedidoView extends JPanel {
 
     private static final List<PedidoRegistro> PEDIDOS = new ArrayList<>();
     private static final List<Runnable> LISTENERS = new ArrayList<>();
+
+    // Pedido en curso: platillos agregados desde el Menu
+    private static final Map<String, Integer> BORRADOR_CANT = new LinkedHashMap<>();
+    private static final Map<String, Double> BORRADOR_PRECIO = new LinkedHashMap<>();
+    private static final List<Runnable> BORRADOR_LISTENERS = new ArrayList<>();
 
     static {
         LocalDateTime ahora = LocalDateTime.now();
@@ -117,8 +124,8 @@ public class PedidoView extends JPanel {
         cmbTipo.setPreferredSize(new Dimension(145, 36));
         cmbTipo.setBorder(BorderFactory.createLineBorder(new Color(195, 203, 214), 1, false));
 
-        txtDetalle = crearCampo("1 Pizza Suprema, 2 Refrescos", 230);
-        txtSubtotal = crearCampo("9500", 120);
+        txtDetalle = crearCampo("", 230);
+        txtSubtotal = crearCampo("", 120);
 
         // Fila 1 de inputs
         gbc.gridy = 1;
@@ -188,6 +195,7 @@ public class PedidoView extends JPanel {
             spnMesa.setValue(0);
             txtDetalle.setText("");
             txtSubtotal.setText("");
+            vaciarBorrador();
             txtCodigo.requestFocus();
         });
 
@@ -242,7 +250,20 @@ public class PedidoView extends JPanel {
         add(center, BorderLayout.CENTER);
 
         addPedidoListener(this::refrescar);
+        addBorradorListener(this::sincronizarBorrador);
         refrescar();
+        sincronizarBorrador();
+    }
+
+    // El detalle y el subtotal se llenan solos con lo agregado desde el Menu
+    private void sincronizarBorrador() {
+        if (getCantidadPlatillosBorrador() > 0) {
+            txtDetalle.setText(getDetalleBorrador());
+            txtSubtotal.setText(String.valueOf(Math.round(getSubtotalBorrador())));
+        } else {
+            txtDetalle.setText("");
+            txtSubtotal.setText("");
+        }
     }
 
     private JLabel crearLabel(String texto) {
@@ -310,8 +331,68 @@ public class PedidoView extends JPanel {
         );
         registrarPedido(nuevo);
 
-        JOptionPane.showMessageDialog(this, "Pedido " + cod + " guardado y enviado a Cocina.");
+        // Si el pedido es de una mesa, esa mesa pasa a Ocupada
+        if (mesa > 0) {
+            MesaView.setEstadoMesa(mesa, MesaView.EstadoMesa.OCUPADA);
+        }
+        vaciarBorrador();
+
+        JOptionPane.showMessageDialog(this, "Pedido " + cod + " guardado y enviado a Cocina."
+                + (mesa > 0 ? "\nLa Mesa " + mesa + " quedó como Ocupada." : ""));
         txtCodigo.setText("PED-" + (60101 + PEDIDOS.size()));
+    }
+
+    // ----- Pedido en curso (lo llena el Menu) -----
+    public static void addBorradorListener(Runnable r) {
+        if (r != null && !BORRADOR_LISTENERS.contains(r)) {
+            BORRADOR_LISTENERS.add(r);
+        }
+    }
+
+    private static void notificarBorrador() {
+        for (Runnable r : new ArrayList<>(BORRADOR_LISTENERS)) {
+            r.run();
+        }
+    }
+
+    public static void agregarPlatillo(String nombre, double precio) {
+        if (nombre == null || nombre.isBlank() || precio < 0) return;
+        BORRADOR_CANT.merge(nombre, 1, Integer::sum);
+        BORRADOR_PRECIO.put(nombre, precio);
+        notificarBorrador();
+    }
+
+    public static void vaciarBorrador() {
+        BORRADOR_CANT.clear();
+        BORRADOR_PRECIO.clear();
+        notificarBorrador();
+    }
+
+    public static int getCantidadPlatillosBorrador() {
+        int total = 0;
+        for (int c : BORRADOR_CANT.values()) total += c;
+        return total;
+    }
+
+    public static int getCantidadDe(String nombre) {
+        return BORRADOR_CANT.getOrDefault(nombre, 0);
+    }
+
+    public static double getSubtotalBorrador() {
+        double total = 0;
+        for (Map.Entry<String, Integer> e : BORRADOR_CANT.entrySet()) {
+            total += e.getValue() * BORRADOR_PRECIO.getOrDefault(e.getKey(), 0.0);
+        }
+        return total;
+    }
+
+    public static String getDetalleBorrador() {
+        StringBuilder sb = new StringBuilder();
+        for (Map.Entry<String, Integer> e : BORRADOR_CANT.entrySet()) {
+            if (sb.length() > 0) sb.append(", ");
+            sb.append(e.getValue()).append(" ").append(e.getKey());
+        }
+        return sb.toString();
     }
 
     public static void addPedidoListener(Runnable r) {

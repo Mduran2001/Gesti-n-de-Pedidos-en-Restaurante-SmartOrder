@@ -11,8 +11,10 @@ import java.awt.*;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 /**
  * @author nacho
  */
@@ -164,9 +166,12 @@ public class UsuarioView extends JPanel {
             List<UsuarioItem> lista = controller.listarUsuarios();
 
             Map<Integer, String> nombresRol = new HashMap<>();
+                        Set<String> nombresVistos = new HashSet<>();
             for (RolItem r : roles) {
                 nombresRol.put(r.idRol(), r.nombre());
-                cmbRol.addItem(r);
+                if (nombresVistos.add(r.nombre().trim().toLowerCase())) {
+                    cmbRol.addItem(r);
+                }
             }
 
             for (UsuarioItem u : lista) {

@@ -24,6 +24,7 @@ public class MainView extends JFrame {
     private final JPanel recentOrdersBox = new JPanel();
 
     private final boolean esAdmin = SesionController.obtener().esAdministrador();
+    private final boolean esCliente = SesionController.obtener().esCliente();
     private final UsuarioView usuarioView = esAdmin ? new UsuarioView() : null;
     private final MenuView menuView = new MenuView();
     private final MesaView mesaView = new MesaView();
@@ -54,12 +55,15 @@ public class MainView extends JFrame {
 
         add(pages, BorderLayout.CENTER);
 
+        // Desde el Menu, "Ver pedido" lleva a la pantalla de Pedidos
+        menuView.setOnIrAPedidos(() -> showSection("Pedidos"));
+
         MesaView.addMesaListener(this::actualizarDashboard);
         PedidoView.addPedidoListener(this::actualizarDashboard);
         CajaView.addFacturaListener(this::actualizarDashboard);
 
         actualizarDashboard();
-        showSection("DashBoard");
+        showSection(esCliente ? "Menu" : "DashBoard");
     }
 
     private JPanel buildSidebar() {
@@ -84,17 +88,25 @@ public class MainView extends JFrame {
         sub.setBorder(BorderFactory.createEmptyBorder(0, 8, 22, 8));
         sidebar.add(sub);
 
+        String rolActual = SesionController.obtener().getRol();
         JLabel sesion = new JLabel(SesionController.obtener().getNombreCompleto()
-                + (esAdmin ? " · Administrador" : ""));
+                + (rolActual == null || rolActual.isBlank() ? "" : " · " + rolActual));
         sesion.setForeground(new Color(209, 213, 219));
         sesion.setFont(new Font("SansSerif", Font.PLAIN, 12));
         sesion.setAlignmentX(Component.LEFT_ALIGNMENT);
         sesion.setBorder(BorderFactory.createEmptyBorder(0, 8, 14, 8));
         sidebar.add(sesion);
 
-        String[] sections = esAdmin
-                ? new String[]{"DashBoard", "Usuarios", "Menu", "Mesas", "Pedidos", "Cocina", "Caja"}
-                : new String[]{"DashBoard", "Menu", "Mesas", "Pedidos", "Cocina", "Caja"};
+        // Cliente: solo Menu, Pedidos y Cocina (solo lectura).
+        // Administrador: todo. Resto de roles: todo menos Usuarios.
+        String[] sections;
+        if (esAdmin) {
+            sections = new String[]{"DashBoard", "Usuarios", "Menu", "Mesas", "Pedidos", "Cocina", "Caja"};
+        } else if (esCliente) {
+            sections = new String[]{"Menu", "Pedidos", "Cocina"};
+        } else {
+            sections = new String[]{"DashBoard", "Menu", "Mesas", "Pedidos", "Cocina", "Caja"};
+        }
         for (String s : sections) {
             JButton b = new JButton(s);
             b.setHorizontalAlignment(SwingConstants.LEFT);
