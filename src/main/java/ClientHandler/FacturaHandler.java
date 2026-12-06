@@ -64,48 +64,69 @@ public class FacturaHandler {
             return "Usuario no encontrado";
         }
 
+        if (!autenticacion.tieneRol(
+                "Administrador", "Cajero")) {
+
+            return "No tienes los permisos necesarios";
+        }
+
         switch (comando) {
 
             case "REGISTRAR_FACTURA":
+
                 validar(partes, 3);
+
                 return registrarFactura(
                         Integer.parseInt(partes[1]),
                         Integer.parseInt(partes[2]));
 
             case "BUSCAR_FACTURA":
+
                 validar(partes, 2);
+
                 return respuestaFactura(
                         facturaService.buscarFactura(
                                 Integer.parseInt(partes[1])));
 
             case "BUSCAR_FACTURA_PEDIDO":
+
                 validar(partes, 2);
+
                 return respuestaFactura(
                         facturaService.buscarPorPedido(
                                 Integer.parseInt(partes[1])));
 
             case "LISTAR_FACTURAS":
+
                 validar(partes, 1);
+
                 return convertirFacturas(
                         facturaService.listarFacturas());
 
             case "ELIMINAR_FACTURA":
+
                 if (!autenticacion.esAdministrador()) {
                     return "No tienes los permisos necesarios";
                 }
+
                 validar(partes, 2);
+
                 return resultado(facturaService.eliminarFactura(
                         Integer.parseInt(partes[1])));
 
             case "REGISTRAR_PAGO":
+
                 validar(partes, 4);
+
                 return registrarPago(
                         Integer.parseInt(partes[1]),
                         decodificar(partes[2]),
                         Double.parseDouble(partes[3]));
 
             case "BUSCAR_PAGO":
+
                 validar(partes, 2);
+
                 Pago pago = pagoService.buscarPago(
                         Integer.parseInt(partes[1]));
 
@@ -114,23 +135,31 @@ public class FacturaHandler {
                         : "OK" + convertirPago(pago);
 
             case "LISTAR_PAGOS":
+
                 validar(partes, 1);
+
                 return convertirPagos(
                         pagoService.listarPagos());
 
             case "LISTAR_PAGOS_PEDIDO":
+
                 validar(partes, 2);
+
                 return convertirPagos(
                         pagoService.listarPagosPorPedido(
                                 Integer.parseInt(partes[1])));
 
             case "CALCULAR_TOTAL_PAGADO":
+
                 validar(partes, 2);
+
                 return "OK" + pagoService.calcularTotalPagado(
                         Integer.parseInt(partes[1]));
 
             case "CALCULAR_TOTAL_FACTURA":
+
                 validar(partes, 2);
+
                 return "OK" + calcularTotal(
                         Integer.parseInt(partes[1]));
 
@@ -210,6 +239,7 @@ public class FacturaHandler {
     private double obtenerSubtotal(int idPedido) {
 
         if (pedidoService.buscarPedido(idPedido) == null) {
+
             throw new IllegalArgumentException(
                     "Pedido no encontrado");
         }
@@ -263,9 +293,11 @@ public class FacturaHandler {
         StringBuilder respuesta = new StringBuilder("OK");
 
         for (Factura factura : facturas) {
+
             if (respuesta.length() > 3) {
                 respuesta.append(";");
             }
+
             respuesta.append(convertirFactura(factura));
         }
 
@@ -277,9 +309,11 @@ public class FacturaHandler {
         StringBuilder respuesta = new StringBuilder("OK");
 
         for (Pago pago : pagos) {
+
             if (respuesta.length() > 3) {
                 respuesta.append(";");
             }
+
             respuesta.append(convertirPago(pago));
         }
 
@@ -287,16 +321,19 @@ public class FacturaHandler {
     }
 
     private String valor(Object dato) {
+
         return dato == null ? "" : dato.toString();
     }
 
     private String resultado(boolean exito) {
+
         return exito
                 ? "Operacion realizada correctamente"
                 : "No se pudo realizar la operacion";
     }
 
     private void validar(String[] partes, int cantidad) {
+
         if (partes.length != cantidad) {
             throw new IllegalArgumentException(
                     "Solicitud incorrecta");
@@ -304,12 +341,14 @@ public class FacturaHandler {
     }
 
     private String codificar(String valor) {
+
         return Base64.getEncoder().encodeToString(
                 (valor == null ? "" : valor)
                         .getBytes(StandardCharsets.UTF_8));
     }
 
     private String decodificar(String valor) {
+
         return new String(
                 Base64.getDecoder().decode(valor),
                 StandardCharsets.UTF_8);

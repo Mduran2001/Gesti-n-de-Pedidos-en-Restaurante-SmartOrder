@@ -9,6 +9,8 @@ import Model.Usuario;
 
 import java.time.LocalDate;
 import java.util.Objects;
+import java.nio.charset.StandardCharsets;
+import org.mindrot.jbcrypt.BCrypt;
 
 /**
  *
@@ -32,6 +34,10 @@ public class LoginService {
             return null;
         }
 
+        if (contrasena.getBytes(StandardCharsets.UTF_8).length > 72) {
+            return null;
+        }
+
         Usuario usuario
                 = usuarioDao.buscarPorCorreo(correo.trim());
 
@@ -39,7 +45,22 @@ public class LoginService {
             return null;
         }
 
-        if (!contrasena.equals(usuario.getContrasena())) {
+        if (usuario.getContrasena() == null
+                || usuario.getContrasena().isBlank()) {
+
+            return null;
+        }
+
+        try {
+
+            if (!BCrypt.checkpw(
+                    contrasena, usuario.getContrasena())) {
+
+                return null;
+            }
+
+        } catch (IllegalArgumentException e) {
+
             return null;
         }
 

@@ -52,12 +52,27 @@ public class PedidoHandler {
         switch (comando) {
 
             case "REGISTRAR_PEDIDO":
+
+                if (!autenticacion.tieneRol(
+                        "Administrador", "Mesero")) {
+                    return "Permisos insuficientes";
+                }
+
                 validar(partes, 5);
+
                 return resultado(pedidoService.registrarPedido(
                         construirPedido(partes, false)));
 
             case "BUSCAR_PEDIDO":
+
+                if (!autenticacion.tieneRol(
+                        "Administrador", "Mesero",
+                        "Cocinero", "Cajero")) {
+                    return "Permisos insuficientes";
+                }
+
                 validar(partes, 2);
+
                 Pedido pedido = pedidoService.buscarPedido(
                         Integer.parseInt(partes[1]));
 
@@ -66,69 +81,152 @@ public class PedidoHandler {
                         : "OK" + convertirPedido(pedido);
 
             case "LISTAR_PEDIDOS":
+
+                if (!autenticacion.tieneRol(
+                        "Administrador", "Mesero",
+                        "Cocinero", "Cajero")) {
+                    return "Permisos insuficientes";
+                }
+
                 validar(partes, 1);
+
                 return convertirPedidos(
                         pedidoService.listarPedidos());
 
             case "LISTAR_PEDIDOS_CLIENTE":
+
+                if (!autenticacion.tieneRol(
+                        "Administrador", "Mesero", "Cajero")) {
+                    return "Permisos insuficientes";
+                }
+
                 validar(partes, 2);
+
                 return convertirPedidos(
                         pedidoService.listarPedidosPorCliente(
                                 Integer.parseInt(partes[1])));
 
             case "LISTAR_PEDIDOS_ESTADO":
+
+                if (!autenticacion.tieneRol(
+                        "Administrador", "Mesero",
+                        "Cocinero", "Cajero")) {
+                    return "Permisos insuficientes";
+                }
+
                 validar(partes, 2);
+
                 return convertirPedidos(
                         pedidoService.listarPedidosPorEstado(
                                 decodificar(partes[1])));
 
             case "ACTUALIZAR_PEDIDO":
+
+                if (!autenticacion.tieneRol(
+                        "Administrador", "Mesero")) {
+                    return "Permisos insuficientes";
+                }
+
                 validar(partes, 6);
+
                 return resultado(pedidoService.actualizarPedido(
                         construirPedido(partes, true)));
 
             case "CAMBIAR_ESTADO_PEDIDO":
+
+                if (!autenticacion.tieneRol(
+                        "Administrador", "Mesero", "Cocinero")) {
+                    return "Permisos insuficientes";
+                }
+
                 validar(partes, 3);
+
                 return resultado(pedidoService.cambiarEstado(
                         Integer.parseInt(partes[1]),
                         decodificar(partes[2])));
 
             case "CANCELAR_PEDIDO":
+
+                if (!autenticacion.tieneRol(
+                        "Administrador", "Mesero")) {
+                    return "Permisos insuficientes";
+                }
+
                 validar(partes, 2);
+
                 return resultado(pedidoService.cancelarPedido(
                         Integer.parseInt(partes[1])));
 
             case "ELIMINAR_PEDIDO":
+
                 if (!autenticacion.esAdministrador()) {
                     return "Permisos insuficientes";
                 }
+
                 validar(partes, 2);
+
                 return resultado(pedidoService.eliminarPedido(
                         Integer.parseInt(partes[1])));
 
             case "AGREGAR_DETALLE_PEDIDO":
+
+                if (!autenticacion.tieneRol(
+                        "Administrador", "Mesero")) {
+                    return "Permisos insuficientes";
+                }
+
                 validar(partes, 5);
+
                 return resultado(detalleService.registrarDetalle(
                         construirDetalle(partes, false)));
 
             case "LISTAR_DETALLES_PEDIDO":
+
+                if (!autenticacion.tieneRol(
+                        "Administrador", "Mesero",
+                        "Cocinero", "Cajero")) {
+                    return "Permisos insuficientes";
+                }
+
                 validar(partes, 2);
+
                 return convertirDetalles(
                         detalleService.listarDetallesPorPedido(
                                 Integer.parseInt(partes[1])));
 
             case "ACTUALIZAR_DETALLE_PEDIDO":
+
+                if (!autenticacion.tieneRol(
+                        "Administrador", "Mesero")) {
+                    return "Permisos insuficientes";
+                }
+
                 validar(partes, 6);
+
                 return resultado(detalleService.actualizarDetalle(
                         construirDetalle(partes, true)));
 
             case "ELIMINAR_DETALLE_PEDIDO":
+
+                if (!autenticacion.tieneRol(
+                        "Administrador", "Mesero")) {
+                    return "Permisos insuficientes";
+                }
+
                 validar(partes, 2);
+
                 return resultado(detalleService.eliminarDetalle(
                         Integer.parseInt(partes[1])));
 
             case "CALCULAR_SUBTOTAL_PEDIDO":
+
+                if (!autenticacion.tieneRol(
+                        "Administrador", "Mesero", "Cajero")) {
+                    return "Permisos insuficientes";
+                }
+
                 validar(partes, 2);
+
                 return "OK" + detalleService.calcularSubtotal(
                         Integer.parseInt(partes[1]));
 
@@ -234,9 +332,11 @@ public class PedidoHandler {
         StringBuilder respuesta = new StringBuilder("OK");
 
         for (Pedido pedido : pedidos) {
+
             if (respuesta.length() > 3) {
                 respuesta.append(";");
             }
+
             respuesta.append(convertirPedido(pedido));
         }
 
@@ -249,9 +349,11 @@ public class PedidoHandler {
         StringBuilder respuesta = new StringBuilder("OK");
 
         for (DetallePedido detalle : detalles) {
+
             if (respuesta.length() > 3) {
                 respuesta.append(";");
             }
+
             respuesta.append(convertirDetalle(detalle));
         }
 
@@ -259,21 +361,25 @@ public class PedidoHandler {
     }
 
     private Integer enteroOpcional(String valor) {
+
         return valor.isBlank()
                 ? null : Integer.valueOf(valor);
     }
 
     private String valor(Object dato) {
+
         return dato == null ? "" : dato.toString();
     }
 
     private String resultado(boolean exito) {
+
         return exito
                 ? "Operacion realizada correctamente"
                 : "No se pudo realizar la operacion";
     }
 
     private void validar(String[] partes, int cantidad) {
+
         if (partes.length != cantidad) {
             throw new IllegalArgumentException(
                     "Solicitud incorrecta");
@@ -281,12 +387,14 @@ public class PedidoHandler {
     }
 
     private String codificar(String valor) {
+
         return Base64.getEncoder().encodeToString(
                 (valor == null ? "" : valor)
                         .getBytes(StandardCharsets.UTF_8));
     }
 
     private String decodificar(String valor) {
+
         return new String(
                 Base64.getDecoder().decode(valor),
                 StandardCharsets.UTF_8);

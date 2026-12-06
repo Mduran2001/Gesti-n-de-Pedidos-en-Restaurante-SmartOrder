@@ -17,12 +17,19 @@ import java.util.List;
 import java.time.LocalDate;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
+import java.util.logging.Logger;
 
 /**
  *
  * @author mario
  */
 public class AutenticacionHandler {
+
+    private static final Logger LOGGER
+            = Logger.getLogger("SmartOrder.AutenticacionHandler");
+
+    private static final Logger SEGURIDAD
+            = Logger.getLogger("SmartOrder.Seguridad");
 
     private final Socket socket;
 
@@ -87,14 +94,30 @@ public class AutenticacionHandler {
     private String iniciarSesion(String[] partes) {
 
         if (partes.length != 3) {
+
+            SEGURIDAD.warning(
+                    "Intento de inicio de sesion "
+                    + "con formato incorrecto.");
+
             return "Error, formato incorrecto";
         }
 
         if (existeSesionActiva()) {
+
+            SEGURIDAD.warning(
+                    "Intento de iniciar una sesion duplicada. "
+                    + "Usuario ID: "
+                    + usuarioAutenticado.getIdUsuario());
+
             return "Error, ya se inicio una sesion";
         }
 
         if (!socket.getInetAddress().isLoopbackAddress()) {
+
+            SEGURIDAD.warning(
+                    "Inicio de sesion rechazado "
+                    + "desde una conexion no autorizada.");
+
             return "Error, interrupcion del login";
         }
 
@@ -105,6 +128,11 @@ public class AutenticacionHandler {
                 correo, contrasena);
 
         if (usuario == null) {
+
+            SEGURIDAD.warning(
+                    "Intento de inicio de sesion fallido. "
+                    + "Credenciales incorrectas o acceso no habilitado.");
+
             return "Error, a ingresado una credencial mal";
         }
 
@@ -112,14 +140,27 @@ public class AutenticacionHandler {
 
         usuarioAutenticado = usuario;
 
+        SEGURIDAD.info(
+                "Inicio de sesion exitoso. "
+                + "Usuario ID: " + usuario.getIdUsuario()
+                + " | Rol ID: " + usuario.getIdRol());
+
         return respuestaUsuario(usuario);
     }
 
     public String cerrarSesion() {
 
         if (usuarioAutenticado == null) {
+
+            SEGURIDAD.warning(
+                    "Intento de cerrar una sesion inexistente.");
+
             return "Error, no hay sesiones activas";
         }
+
+        SEGURIDAD.info(
+                "Cierre de sesion. Usuario ID: "
+                + usuarioAutenticado.getIdUsuario());
 
         usuarioAutenticado = null;
 
@@ -129,6 +170,10 @@ public class AutenticacionHandler {
     private String consultarSesion() {
 
         if (!existeSesionActiva()) {
+
+            SEGURIDAD.warning(
+                    "Consulta de sesion sin autenticacion activa.");
+
             return "Error, usuario no encontrado";
         }
 
@@ -138,24 +183,43 @@ public class AutenticacionHandler {
     private String registrarUsuario(String[] partes) {
 
         if (!socket.getInetAddress().isLoopbackAddress()) {
+
+            SEGURIDAD.warning(
+                    "Registro de usuario rechazado "
+                    + "desde una conexion no autorizada.");
+
             return "Error, registro no habilitado";
         }
 
         if (!existeSesionActiva()) {
+
+            SEGURIDAD.warning(
+                    "Intento de registrar usuario sin sesion activa.");
+
             return "Error, usuario no encontrado";
         }
 
         if (!esAdministrador()) {
+
             return "Error, no tienes los permisos";
         }
 
         if (partes.length != 6) {
+
+            SEGURIDAD.warning(
+                    "Solicitud de registro de usuario "
+                    + "con formato incorrecto.");
+
             return "Error, a ingresado una credencial mal";
         }
 
         int idRol = Integer.parseInt(partes[1]);
 
         if (idRol <= 0 || rolService.buscarRol(idRol) == null) {
+
+            SEGURIDAD.warning(
+                    "Registro de usuario rechazado por rol invalido.");
+
             return "Rol invalido";
         }
 
@@ -169,8 +233,18 @@ public class AutenticacionHandler {
         usuario.setFechaInicio(LocalDate.now());
 
         if (usuarioService.registrar(usuario)) {
+
+            SEGURIDAD.info(
+                    "Nuevo usuario registrado. "
+                    + "Administrador ID: "
+                    + usuarioAutenticado.getIdUsuario()
+                    + " | Rol asignado ID: " + idRol);
+
             return "Usuario registrado correctamente";
         }
+
+        LOGGER.warning(
+                "No se pudo completar el registro del usuario.");
 
         return "No se pudo registrar el usuario";
     }
@@ -178,10 +252,19 @@ public class AutenticacionHandler {
     private String registrarMiembro(String[] partes) {
 
         if (!socket.getInetAddress().isLoopbackAddress()) {
+
+            SEGURIDAD.warning(
+                    "Registro de miembro rechazado "
+                    + "desde una conexion no autorizada.");
+
             return "Error, registro no habilitado";
         }
 
         if (partes.length != 5) {
+
+            SEGURIDAD.warning(
+                    "Registro de miembro con formato incorrecto.");
+
             return "Error, formato incorrecto";
         }
 
@@ -193,11 +276,26 @@ public class AutenticacionHandler {
                     decodificar(partes[3]),
                     decodificar(partes[4]));
 
+            if (creado) {
+
+                SEGURIDAD.info(
+                        "Nuevo miembro registrado correctamente.");
+
+            } else {
+
+                LOGGER.warning(
+                        "No se pudo completar el registro del miembro.");
+            }
+
             return creado
                     ? "Usuario registrado correctamente"
                     : "No se pudo registrar el usuario";
 
         } catch (IllegalArgumentException e) {
+
+            SEGURIDAD.warning(
+                    "Registro de miembro rechazado "
+                    + "por datos invalidos.");
 
             return "Error, " + e.getMessage();
         }
@@ -259,6 +357,11 @@ public class AutenticacionHandler {
         }
 
         if (partes.length != 3) {
+
+            SEGURIDAD.warning(
+                    "Solicitud de asignacion de rol "
+                    + "con formato incorrecto.");
+
             return "Error, formato incorrecto";
         }
 
@@ -267,11 +370,35 @@ public class AutenticacionHandler {
             int idUsuario = Integer.parseInt(partes[1]);
             int idRol = Integer.parseInt(partes[2]);
 
-            return usuarioService.asignarRol(idUsuario, idRol)
+            boolean asignado
+                    = usuarioService.asignarRol(idUsuario, idRol);
+
+            if (asignado) {
+
+                SEGURIDAD.info(
+                        "Rol asignado correctamente. "
+                        + "Administrador ID: "
+                        + usuarioAutenticado.getIdUsuario()
+                        + " | Usuario afectado ID: " + idUsuario
+                        + " | Nuevo rol ID: " + idRol);
+
+            } else {
+
+                SEGURIDAD.warning(
+                        "No se pudo asignar el rol. "
+                        + "Usuario ID: " + idUsuario
+                        + " | Rol ID: " + idRol);
+            }
+
+            return asignado
                     ? "Rol asignado correctamente"
                     : "No se pudo asignar el rol";
 
         } catch (IllegalArgumentException e) {
+
+            SEGURIDAD.warning(
+                    "Asignacion de rol rechazada "
+                    + "por datos invalidos.");
 
             return "Error, " + e.getMessage();
         }
@@ -288,7 +415,13 @@ public class AutenticacionHandler {
 
         if (usuarioActual == null) {
 
+            SEGURIDAD.warning(
+                    "Sesion invalidada. Usuario no encontrado. "
+                    + "Usuario ID: "
+                    + usuarioAutenticado.getIdUsuario());
+
             usuarioAutenticado = null;
+
             return false;
         }
 
@@ -297,14 +430,26 @@ public class AutenticacionHandler {
         if (usuarioActual.getFechaInicio() != null
                 && usuarioActual.getFechaInicio().isAfter(hoy)) {
 
+            SEGURIDAD.warning(
+                    "Sesion invalidada por fecha de inicio. "
+                    + "Usuario ID: "
+                    + usuarioActual.getIdUsuario());
+
             usuarioAutenticado = null;
+
             return false;
         }
 
         if (usuarioActual.getFechaFinal() != null
                 && !usuarioActual.getFechaFinal().isAfter(hoy)) {
 
+            SEGURIDAD.warning(
+                    "Sesion invalidada por fecha de vencimiento. "
+                    + "Usuario ID: "
+                    + usuarioActual.getIdUsuario());
+
             usuarioAutenticado = null;
+
             return false;
         }
 
@@ -313,23 +458,60 @@ public class AutenticacionHandler {
         return true;
     }
 
-    public boolean esAdministrador() {
+    public boolean tieneRol(String... rolesPermitidos) {
 
         if (!existeSesionActiva()) {
+
+            SEGURIDAD.warning(
+                    "Verificacion de permisos sin sesion activa.");
+
             return false;
         }
 
         Rol rol = rolService.buscarRol(
                 usuarioAutenticado.getIdRol());
 
-        return rol != null
-                && "Administrador".equalsIgnoreCase(
-                        rol.getNombre());
+        if (rol == null) {
+
+            SEGURIDAD.warning(
+                    "Verificacion de permisos rechazada. "
+                    + "Rol no encontrado. Usuario ID: "
+                    + usuarioAutenticado.getIdUsuario());
+
+            return false;
+        }
+
+        for (String rolPermitido : rolesPermitidos) {
+
+            if (rolPermitido.equalsIgnoreCase(rol.getNombre())) {
+
+                return true;
+            }
+        }
+
+        SEGURIDAD.warning(
+                "Verificacion de permisos no satisfecha. "
+                + "Usuario ID: "
+                + usuarioAutenticado.getIdUsuario()
+                + " | Rol actual ID: "
+                + usuarioAutenticado.getIdRol()
+                + " | Roles requeridos: "
+                + String.join(", ", rolesPermitidos));
+
+        return false;
+    }
+
+    public boolean esAdministrador() {
+
+        return tieneRol("Administrador");
     }
 
     public int obtenerIdUsuario() {
 
         if (!existeSesionActiva()) {
+
+            SEGURIDAD.warning(
+                    "Intento de obtener usuario sin autenticacion.");
 
             throw new IllegalStateException(
                     "Usuario no autenticado");
@@ -340,10 +522,17 @@ public class AutenticacionHandler {
 
     public void limpiarSesion() {
 
+        if (usuarioAutenticado != null) {
+
+            SEGURIDAD.info(
+                    "Sesion finalizada. Usuario ID: "
+                    + usuarioAutenticado.getIdUsuario());
+        }
+
         usuarioAutenticado = null;
     }
 
-       private String respuestaUsuario(Usuario usuario) {
+    private String respuestaUsuario(Usuario usuario) {
 
         Rol rol = rolService.buscarRol(usuario.getIdRol());
 
@@ -357,6 +546,7 @@ public class AutenticacionHandler {
                 + codificar(usuario.getCorreo()) + " "
                 + codificar(nombreRol);
     }
+
     private String codificar(String valor) {
 
         return Base64.getEncoder().encodeToString(

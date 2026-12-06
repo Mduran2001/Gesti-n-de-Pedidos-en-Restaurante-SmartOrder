@@ -17,15 +17,34 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import java.util.logging.Logger;
+import java.util.logging.Level;
+import java.util.logging.FileHandler;
+import java.util.logging.ConsoleHandler;
+import java.util.logging.SimpleFormatter;
+
 /**
  *
  * @author mario
  */
 public class Server {
 
-    public static final int PUERTO = 5000;
+    public static final int PUERTO = 5001;
     public static final int MAX_CLIENTES = 10;
 
+    private static final Logger LOGGER
+            = Logger.getLogger("SmartOrder");
+
+    private static final Logger SEGURIDAD
+            = Logger.getLogger("SmartOrder.Seguridad");
+
+    private static final int LIMITE_LOG
+            = 5 * 1024 * 1024;
+
+    private static final int CANTIDAD_ARCHIVOS = 5;
     private final GestorConexiones gestor
             = new GestorConexiones();
 
@@ -34,6 +53,65 @@ public class Server {
 
     private volatile boolean activo;
     private volatile ServerSocket servidor;
+
+    private static void configurarLogs() throws IOException {
+
+        Files.createDirectories(Path.of("logs"));
+
+        LOGGER.setUseParentHandlers(false);
+        LOGGER.setLevel(Level.INFO);
+
+        // Registro general.
+        FileHandler archivoGeneral = new FileHandler(
+                "logs/smartorder-%g.log",
+                LIMITE_LOG,
+                CANTIDAD_ARCHIVOS,
+                true);
+
+        archivoGeneral.setFormatter(new SimpleFormatter());
+        archivoGeneral.setEncoding("UTF-8");
+        archivoGeneral.setLevel(Level.INFO);
+
+        LOGGER.addHandler(archivoGeneral);
+
+        // Registro de errores.
+        FileHandler archivoErrores = new FileHandler(
+                "logs/errores-%g.log",
+                LIMITE_LOG,
+                CANTIDAD_ARCHIVOS,
+                true);
+
+        archivoErrores.setFormatter(new SimpleFormatter());
+        archivoErrores.setEncoding("UTF-8");
+        archivoErrores.setLevel(Level.SEVERE);
+
+        LOGGER.addHandler(archivoErrores);
+
+        // Registro de seguridad.
+        FileHandler archivoSeguridad = new FileHandler(
+                "logs/seguridad-%g.log",
+                LIMITE_LOG,
+                CANTIDAD_ARCHIVOS,
+                true);
+
+        archivoSeguridad.setFormatter(new SimpleFormatter());
+        archivoSeguridad.setEncoding("UTF-8");
+        archivoSeguridad.setLevel(Level.INFO);
+
+        SEGURIDAD.setLevel(Level.INFO);
+        SEGURIDAD.setUseParentHandlers(true);
+        SEGURIDAD.addHandler(archivoSeguridad);
+
+        // Registro en consola.
+        ConsoleHandler consola = new ConsoleHandler();
+
+        consola.setFormatter(new SimpleFormatter());
+        consola.setLevel(Level.INFO);
+
+        LOGGER.addHandler(consola);
+
+        LOGGER.info("Sistema de logs configurado correctamente.");
+    }
 
     public void iniciar() throws IOException {
 
@@ -173,6 +251,18 @@ public class Server {
     }
 
     public static void main(String[] args) {
+        try {
+
+            configurarLogs();
+
+        } catch (IOException | SecurityException e) {
+
+            System.err.println(
+                    "No se pudo configurar el sistema de logs: "
+                    + e.getClass().getSimpleName());
+
+            return;
+        }
 
         Server servidor = new Server();
 

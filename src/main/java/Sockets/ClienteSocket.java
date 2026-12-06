@@ -22,7 +22,7 @@ import java.util.Base64;
 public class ClienteSocket implements AutoCloseable {
 
     public static final String HOST = "127.0.0.1";
-    public static final int PUERTO = 5000;
+    public static final int PUERTO = 5001;
 
     private static final int MAX_MENSAJE = 1024;
 
@@ -44,7 +44,7 @@ public class ClienteSocket implements AutoCloseable {
 
             socket.connect(
                     new InetSocketAddress(host, puerto),
-                    5000);
+                    5001);
 
             socket.setSoTimeout(10000);
 
