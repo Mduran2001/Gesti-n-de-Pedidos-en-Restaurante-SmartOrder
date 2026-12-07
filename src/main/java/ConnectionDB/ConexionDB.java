@@ -14,21 +14,30 @@ import java.sql.SQLException;
  */
 public class ConexionDB {
 
-    private static final String URL =
-        "jdbc:mysql://localhost:3306/SmartOrder"
-        + "?useSSL=false"
-        + "&serverTimezone=America/Costa_Rica";
+    private static final String URL
+            = System.getenv("SMARTORDER_DB_URL");
 
-    private static final String USUARIO = "root";
+    private static final String USUARIO
+            = System.getenv("SMARTORDER_DB_USER");
 
-    private static final String PASSWORD = "1234";
+    private static final String PASSWORD
+            = System.getenv("SMARTORDER_DB_PASSWORD");
 
     public static Connection conectar() throws SQLException {
 
+        if (URL == null || URL.isBlank()
+                || USUARIO == null || USUARIO.isBlank()
+                || PASSWORD == null || PASSWORD.isBlank()) {
+
+            throw new SQLException(
+                    "Las credenciales de la base de datos "
+                    + "no estan configuradas.");
+        }
+
         return DriverManager.getConnection(
-            URL,
-            USUARIO,
-            PASSWORD
+                URL,
+                USUARIO,
+                PASSWORD
         );
     }
 }

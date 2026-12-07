@@ -1,3 +1,7 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
 package Servicios;
 
 import Dao.RolDao;
@@ -13,7 +17,7 @@ import java.util.Objects;
 public class RolService {
 
     public static final String ROL_ADMINISTRADOR = "Administrador";
-    public static final String ROL_BASE = "Mesero";
+    public static final String ROL_BASE = "Cliente";
 
     private final RolDao rolDao;
 

@@ -38,15 +38,27 @@ public class ProductoHandler {
         switch (comando) {
 
             case "REGISTRAR_PRODUCTO":
+
                 if (!autenticacion.esAdministrador()) {
                     return "Permisos insuficientes";
                 }
+
                 validar(partes, 6);
+
                 return resultado(servicio.registrarProducto(
                         construirProducto(partes, false)));
 
             case "BUSCAR_PRODUCTO":
+
+                if (!autenticacion.tieneRol(
+                        "Administrador", "Mesero",
+                        "Cocinero", "Cajero")) {
+
+                    return "Permisos insuficientes";
+                }
+
                 validar(partes, 2);
+
                 Producto producto = servicio.buscarProducto(
                         Integer.parseInt(partes[1]));
 
@@ -55,42 +67,78 @@ public class ProductoHandler {
                         : "OK" + convertir(producto);
 
             case "LISTAR_PRODUCTOS":
+
+                if (!autenticacion.tieneRol(
+                        "Administrador", "Mesero",
+                        "Cocinero", "Cajero")) {
+
+                    return "Permisos insuficientes";
+                }
+
                 validar(partes, 1);
+
                 return convertirLista(
                         servicio.listarProductos());
 
             case "LISTAR_PRODUCTOS_CATEGORIA":
+
+                if (!autenticacion.tieneRol(
+                        "Administrador", "Mesero",
+                        "Cocinero", "Cajero")) {
+
+                    return "Permisos insuficientes";
+                }
+
                 validar(partes, 2);
+
                 return convertirLista(
                         servicio.listarProductosPorCategoria(
                                 Integer.parseInt(partes[1])));
 
             case "LISTAR_PRODUCTOS_DISPONIBLES":
+
+                if (!autenticacion.tieneRol(
+                        "Administrador", "Mesero",
+                        "Cocinero", "Cajero", "Cliente")) {
+
+                    return "Permisos insuficientes";
+                }
+
                 validar(partes, 1);
+
                 return convertirLista(
                         servicio.listarProductosDisponibles());
 
             case "ACTUALIZAR_PRODUCTO":
+
                 if (!autenticacion.esAdministrador()) {
                     return "Permisos insuficientes";
                 }
+
                 validar(partes, 7);
+
                 return resultado(servicio.actualizarProducto(
                         construirProducto(partes, true)));
 
             case "ELIMINAR_PRODUCTO":
+
                 if (!autenticacion.esAdministrador()) {
                     return "Permisos insuficientes";
                 }
+
                 validar(partes, 2);
+
                 return resultado(servicio.eliminarProducto(
                         Integer.parseInt(partes[1])));
 
             case "CAMBIAR_DISPONIBILIDAD_PRODUCTO":
+
                 if (!autenticacion.esAdministrador()) {
                     return "Permisos insuficientes";
                 }
+
                 validar(partes, 3);
+
                 return resultado(servicio.cambiarDisponibilidad(
                         Integer.parseInt(partes[1]),
                         convertirBoolean(partes[2])));
@@ -144,9 +192,11 @@ public class ProductoHandler {
         StringBuilder respuesta = new StringBuilder("OK");
 
         for (Producto producto : productos) {
+
             if (respuesta.length() > 3) {
                 respuesta.append(";");
             }
+
             respuesta.append(convertir(producto));
         }
 
@@ -166,12 +216,14 @@ public class ProductoHandler {
     }
 
     private String resultado(boolean exito) {
+
         return exito
                 ? "Operacion realizada correctamente"
                 : "No se pudo realizar la operacion";
     }
 
     private void validar(String[] partes, int cantidad) {
+
         if (partes.length != cantidad) {
             throw new IllegalArgumentException(
                     "Solicitud incorrecta");
@@ -179,12 +231,14 @@ public class ProductoHandler {
     }
 
     private String codificar(String valor) {
+
         return Base64.getEncoder().encodeToString(
                 (valor == null ? "" : valor)
                         .getBytes(StandardCharsets.UTF_8));
     }
 
     private String decodificar(String valor) {
+
         return new String(
                 Base64.getDecoder().decode(valor),
                 StandardCharsets.UTF_8);

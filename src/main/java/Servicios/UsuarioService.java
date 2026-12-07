@@ -1,3 +1,7 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
 package Servicios;
 
 import Dao.RolDao;
@@ -8,6 +12,8 @@ import Model.Usuario;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
+import java.nio.charset.StandardCharsets;
+import org.mindrot.jbcrypt.BCrypt;
 
 /**
  *
@@ -27,7 +33,6 @@ public class UsuarioService {
         this.rolDao = rolDao;
     }
 
-   
     public boolean registrarMiembro(String nombre, String apellido,
             String correo, String contrasena) {
 
@@ -43,7 +48,6 @@ public class UsuarioService {
         return registrar(usuario);
     }
 
-   
     public boolean asignarRol(int idUsuarioObjetivo, int idRolNuevo) {
 
         validarId(idUsuarioObjetivo);
@@ -125,6 +129,9 @@ public class UsuarioService {
 
         validarFechas(usuario);
 
+        usuario.setContrasena(
+                generarHash(usuario.getContrasena()));
+
         return usuarioDao.insertar(usuario);
     }
 
@@ -168,6 +175,21 @@ public class UsuarioService {
                     "El correo pertenece a otro usuario.");
         }
 
+        Usuario actual = usuarioDao.buscarPorId(
+                usuario.getIdUsuario());
+
+        if (actual == null) {
+            return false;
+        }
+
+        if (!Objects.equals(
+                usuario.getContrasena(),
+                actual.getContrasena())) {
+
+            usuario.setContrasena(
+                    generarHash(usuario.getContrasena()));
+        }
+
         return usuarioDao.actualizar(usuario);
     }
 
@@ -209,6 +231,25 @@ public class UsuarioService {
         usuario.setFechaFinal(null);
 
         return usuarioDao.actualizar(usuario);
+    }
+
+    private String generarHash(String contrasena) {
+
+        if (contrasena == null || contrasena.isBlank()) {
+
+            throw new IllegalArgumentException(
+                    "La contrasena es obligatoria.");
+        }
+
+        if (contrasena.getBytes(StandardCharsets.UTF_8).length > 72) {
+
+            throw new IllegalArgumentException(
+                    "La contrasena es demasiado larga.");
+        }
+
+        return BCrypt.hashpw(
+                contrasena,
+                BCrypt.gensalt(12));
     }
 
     private void validarUsuario(Usuario usuario) {

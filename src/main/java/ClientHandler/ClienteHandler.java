@@ -12,6 +12,7 @@ import java.net.SocketTimeoutException;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+import java.util.logging.Logger;
 
 /**
  *
@@ -30,6 +31,12 @@ public class ClienteHandler implements Runnable {
 
     private static final int MAX_MENSAJE = 1024;
     private static final int TIEMPO_ESPERA = 300000;
+
+    private static final Logger LOGGER
+            = Logger.getLogger("SmartOrder.ClienteHandler");
+
+    private static final Logger SEGURIDAD
+            = Logger.getLogger("SmartOrder.Seguridad");
 
     public ClienteHandler(
             Socket socket,
@@ -84,13 +91,14 @@ public class ClienteHandler implements Runnable {
 
         } catch (SocketTimeoutException e) {
 
-            System.out.println(
+            LOGGER.warning(
                     "Conexion cerrada por inactividad.");
 
         } catch (IOException e) {
 
-            System.err.println(
-                    "Cliente desconectado: " + e.getMessage());
+            LOGGER.warning(
+                    "Conexion interrumpida: "
+                    + e.getClass().getSimpleName());
 
         } finally {
 
@@ -98,7 +106,11 @@ public class ClienteHandler implements Runnable {
 
             gestor.retirar(socket);
 
-            System.out.println(
+            LOGGER.info(
+                    "Cliente desconectado: "
+                    + socket.getRemoteSocketAddress());
+
+            LOGGER.info(
                     "Clientes activos: "
                     + gestor.cantidadConectados());
         }
@@ -122,6 +134,11 @@ public class ClienteHandler implements Runnable {
             }
 
             if (mensaje.length() >= MAX_MENSAJE) {
+
+                SEGURIDAD.warning(
+                        "Solicitud rechazada por superar "
+                        + "el limite de caracteres.");
+
                 throw new IOException(
                         "Mensaje demasiado largo");
             }
@@ -135,6 +152,10 @@ public class ClienteHandler implements Runnable {
     private String procesarSolicitud(String mensaje) {
 
         if (mensaje == null || mensaje.isBlank()) {
+
+            SEGURIDAD.warning(
+                    "Solicitud vacia recibida.");
+
             return "Solicitud vacia";
         }
 
@@ -152,7 +173,9 @@ public class ClienteHandler implements Runnable {
                     " ";
 
                 case "SALIR" -> {
+
                     autenticacionHandler.limpiarSesion();
+
                     yield "ADIOS";
                 }
 
@@ -181,19 +204,26 @@ public class ClienteHandler implements Runnable {
                     facturaHandler.procesar(
                     comando, partes);
 
-                default ->
-                    "ERROR|Comando no reconocido";
+                default -> {
+
+                    SEGURIDAD.warning(
+                            "Solicitud con comando no reconocido.");
+
+                    yield "Comando no reconocido";
+                }
             };
 
         } catch (IllegalArgumentException e) {
+
+            SEGURIDAD.warning(
+                    "Solicitud rechazada por datos invalidos.");
 
             return "Datos invalidos";
 
         } catch (RuntimeException e) {
 
-            System.err.println(
-                    "Error al procesar comando: "
-                    + comando + " - "
+            LOGGER.severe(
+                    "Error interno al procesar solicitud: "
                     + e.getClass().getSimpleName());
 
             return "Error interno del servidor vaya por un cafe y vuelva a intentar nuevamente";
