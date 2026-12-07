@@ -12,18 +12,15 @@ import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
-
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
-
-import java.nio.file.Files;
-import java.nio.file.Path;
-
-import java.util.logging.Logger;
-import java.util.logging.Level;
-import java.util.logging.FileHandler;
 import java.util.logging.ConsoleHandler;
+import java.util.logging.FileHandler;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import java.util.logging.SimpleFormatter;
 
 /**
@@ -35,21 +32,20 @@ public class Server {
     public static final int PUERTO = 5001;
     public static final int MAX_CLIENTES = 10;
 
-    private static final Logger LOGGER
-            = Logger.getLogger("SmartOrder");
+    private static final Logger LOGGER =
+            Logger.getLogger("SmartOrder");
 
-    private static final Logger SEGURIDAD
-            = Logger.getLogger("SmartOrder.Seguridad");
+    private static final Logger SEGURIDAD =
+            Logger.getLogger("SmartOrder.Seguridad");
 
-    private static final int LIMITE_LOG
-            = 5 * 1024 * 1024;
-
+    private static final int LIMITE_LOG = 5 * 1024 * 1024;
     private static final int CANTIDAD_ARCHIVOS = 5;
-    private final GestorConexiones gestor
-            = new GestorConexiones();
 
-    private final ExecutorService trabajadores
-            = Executors.newFixedThreadPool(MAX_CLIENTES);
+    private final GestorConexiones gestor =
+            new GestorConexiones();
+
+    private final ExecutorService trabajadores =
+            Executors.newFixedThreadPool(MAX_CLIENTES);
 
     private volatile boolean activo;
     private volatile ServerSocket servidor;
@@ -61,12 +57,12 @@ public class Server {
         LOGGER.setUseParentHandlers(false);
         LOGGER.setLevel(Level.INFO);
 
-        // Registro general.
         FileHandler archivoGeneral = new FileHandler(
                 "logs/smartorder-%g.log",
                 LIMITE_LOG,
                 CANTIDAD_ARCHIVOS,
-                true);
+                true
+        );
 
         archivoGeneral.setFormatter(new SimpleFormatter());
         archivoGeneral.setEncoding("UTF-8");
@@ -74,12 +70,12 @@ public class Server {
 
         LOGGER.addHandler(archivoGeneral);
 
-        // Registro de errores.
         FileHandler archivoErrores = new FileHandler(
                 "logs/errores-%g.log",
                 LIMITE_LOG,
                 CANTIDAD_ARCHIVOS,
-                true);
+                true
+        );
 
         archivoErrores.setFormatter(new SimpleFormatter());
         archivoErrores.setEncoding("UTF-8");
@@ -87,12 +83,12 @@ public class Server {
 
         LOGGER.addHandler(archivoErrores);
 
-        // Registro de seguridad.
         FileHandler archivoSeguridad = new FileHandler(
                 "logs/seguridad-%g.log",
                 LIMITE_LOG,
                 CANTIDAD_ARCHIVOS,
-                true);
+                true
+        );
 
         archivoSeguridad.setFormatter(new SimpleFormatter());
         archivoSeguridad.setEncoding("UTF-8");
@@ -102,7 +98,6 @@ public class Server {
         SEGURIDAD.setUseParentHandlers(true);
         SEGURIDAD.addHandler(archivoSeguridad);
 
-        // Registro en consola.
         ConsoleHandler consola = new ConsoleHandler();
 
         consola.setFormatter(new SimpleFormatter());
@@ -116,10 +111,11 @@ public class Server {
     public void iniciar() throws IOException {
 
         String host = System.getProperty(
-                "smartorder.host", "127.0.0.1");
+                "smartorder.host",
+                "127.0.0.1"
+        );
 
-        try (ServerSocket socketServidor
-                = new ServerSocket()) {
+        try (ServerSocket socketServidor = new ServerSocket()) {
 
             servidor = socketServidor;
 
@@ -128,31 +124,20 @@ public class Server {
             socketServidor.bind(
                     new InetSocketAddress(
                             InetAddress.getByName(host),
-                            PUERTO),
-                    MAX_CLIENTES);
+                            PUERTO
+                    ),
+                    MAX_CLIENTES
+            );
 
             activo = true;
 
-            System.out.println(
-                    "---");
-
-            System.out.println(
-                    "Servidor SmartOrder iniciado");
-
-            System.out.println(
-                    "Direccion: " + host);
-
-            System.out.println(
-                    "Puerto: " + PUERTO);
-
-            System.out.println(
-                    "Maximo de clientes: " + MAX_CLIENTES);
-
-            System.out.println(
-                    "Esperando conexiones...");
-
-            System.out.println(
-                    "---");
+            System.out.println("---");
+            System.out.println("Servidor SmartOrder iniciado");
+            System.out.println("Direccion: " + host);
+            System.out.println("Puerto: " + PUERTO);
+            System.out.println("Maximo de clientes: " + MAX_CLIENTES);
+            System.out.println("Esperando conexiones...");
+            System.out.println("---");
 
             while (activo) {
 
@@ -171,11 +156,11 @@ public class Server {
                     throw e;
                 }
 
-                if (gestor.cantidadConectados()
-                        >= MAX_CLIENTES) {
+                if (gestor.cantidadConectados() >= MAX_CLIENTES) {
 
                     System.out.println(
-                            "Limite de clientes alcanzado.");
+                            "Limite de clientes alcanzado."
+                    );
 
                     cerrarSocket(cliente);
 
@@ -187,16 +172,18 @@ public class Server {
                 try {
 
                     trabajadores.execute(
-                            new ClienteHandler(
-                                    cliente, gestor));
+                            new ClienteHandler(cliente, gestor)
+                    );
 
                     System.out.println(
                             "Cliente conectado: "
-                            + cliente.getRemoteSocketAddress());
+                            + cliente.getRemoteSocketAddress()
+                    );
 
                     System.out.println(
                             "Clientes activos: "
-                            + gestor.cantidadConectados());
+                            + gestor.cantidadConectados()
+                    );
 
                 } catch (RejectedExecutionException e) {
 
@@ -216,8 +203,7 @@ public class Server {
 
         activo = false;
 
-        if (servidor != null
-                && !servidor.isClosed()) {
+        if (servidor != null && !servidor.isClosed()) {
 
             try {
 
@@ -227,7 +213,8 @@ public class Server {
 
                 System.err.println(
                         "Error al cerrar servidor: "
-                        + e.getMessage());
+                        + e.getMessage()
+                );
             }
         }
 
@@ -246,11 +233,13 @@ public class Server {
 
             System.err.println(
                     "Error al cerrar cliente: "
-                    + e.getMessage());
+                    + e.getMessage()
+            );
         }
     }
 
     public static void main(String[] args) {
+
         try {
 
             configurarLogs();
@@ -259,7 +248,8 @@ public class Server {
 
             System.err.println(
                     "No se pudo configurar el sistema de logs: "
-                    + e.getClass().getSimpleName());
+                    + e.getClass().getSimpleName()
+            );
 
             return;
         }
@@ -267,7 +257,8 @@ public class Server {
         Server servidor = new Server();
 
         Runtime.getRuntime().addShutdownHook(
-                new Thread(servidor::detener));
+                new Thread(servidor::detener)
+        );
 
         try {
 
@@ -277,7 +268,8 @@ public class Server {
 
             System.err.println(
                     "No se pudo iniciar el servidor: "
-                    + e.getMessage());
+                    + e.getMessage()
+            );
         }
     }
 }

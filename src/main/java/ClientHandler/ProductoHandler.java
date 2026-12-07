@@ -5,12 +5,14 @@
 package ClientHandler;
 
 import DaoImp.ProductoDaoImp;
-import Servicios.ProductoService;
+
 import Model.Producto;
 
-import java.util.List;
-import java.util.Base64;
+import Servicios.ProductoService;
+
 import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+import java.util.List;
 
 /**
  *
@@ -25,8 +27,10 @@ public class ProductoHandler {
             AutenticacionHandler autenticacion) {
 
         this.autenticacion = autenticacion;
+
         this.servicio = new ProductoService(
-                new ProductoDaoImp());
+                new ProductoDaoImp()
+        );
     }
 
     public String procesar(String comando, String[] partes) {
@@ -45,8 +49,11 @@ public class ProductoHandler {
 
                 validar(partes, 6);
 
-                return resultado(servicio.registrarProducto(
-                        construirProducto(partes, false)));
+                return resultado(
+                        servicio.registrarProducto(
+                                construirProducto(partes, false)
+                        )
+                );
 
             case "BUSCAR_PRODUCTO":
 
@@ -60,7 +67,8 @@ public class ProductoHandler {
                 validar(partes, 2);
 
                 Producto producto = servicio.buscarProducto(
-                        Integer.parseInt(partes[1]));
+                        Integer.parseInt(partes[1])
+                );
 
                 return producto == null
                         ? "Producto no encontrado"
@@ -78,7 +86,8 @@ public class ProductoHandler {
                 validar(partes, 1);
 
                 return convertirLista(
-                        servicio.listarProductos());
+                        servicio.listarProductos()
+                );
 
             case "LISTAR_PRODUCTOS_CATEGORIA":
 
@@ -93,7 +102,9 @@ public class ProductoHandler {
 
                 return convertirLista(
                         servicio.listarProductosPorCategoria(
-                                Integer.parseInt(partes[1])));
+                                Integer.parseInt(partes[1])
+                        )
+                );
 
             case "LISTAR_PRODUCTOS_DISPONIBLES":
 
@@ -107,7 +118,8 @@ public class ProductoHandler {
                 validar(partes, 1);
 
                 return convertirLista(
-                        servicio.listarProductosDisponibles());
+                        servicio.listarProductosDisponibles()
+                );
 
             case "ACTUALIZAR_PRODUCTO":
 
@@ -117,8 +129,11 @@ public class ProductoHandler {
 
                 validar(partes, 7);
 
-                return resultado(servicio.actualizarProducto(
-                        construirProducto(partes, true)));
+                return resultado(
+                        servicio.actualizarProducto(
+                                construirProducto(partes, true)
+                        )
+                );
 
             case "ELIMINAR_PRODUCTO":
 
@@ -128,8 +143,11 @@ public class ProductoHandler {
 
                 validar(partes, 2);
 
-                return resultado(servicio.eliminarProducto(
-                        Integer.parseInt(partes[1])));
+                return resultado(
+                        servicio.eliminarProducto(
+                                Integer.parseInt(partes[1])
+                        )
+                );
 
             case "CAMBIAR_DISPONIBILIDAD_PRODUCTO":
 
@@ -139,9 +157,12 @@ public class ProductoHandler {
 
                 validar(partes, 3);
 
-                return resultado(servicio.cambiarDisponibilidad(
-                        Integer.parseInt(partes[1]),
-                        convertirBoolean(partes[2])));
+                return resultado(
+                        servicio.cambiarDisponibilidad(
+                                Integer.parseInt(partes[1]),
+                                convertirBoolean(partes[2])
+                        )
+                );
 
             default:
                 return "Comando no reconocido";
@@ -149,30 +170,38 @@ public class ProductoHandler {
     }
 
     private Producto construirProducto(
-            String[] partes, boolean actualizar) {
+            String[] partes,
+            boolean actualizar) {
 
         Producto producto = new Producto();
         int posicion = 1;
 
         if (actualizar) {
+
             producto.setIdProducto(
-                    Integer.parseInt(partes[posicion++]));
+                    Integer.parseInt(partes[posicion++])
+            );
         }
 
         producto.setIdCategoria(
-                Integer.parseInt(partes[posicion++]));
+                Integer.parseInt(partes[posicion++])
+        );
 
         producto.setNombre(
-                decodificar(partes[posicion++]));
+                decodificar(partes[posicion++])
+        );
 
         producto.setDescripcion(
-                decodificar(partes[posicion++]));
+                decodificar(partes[posicion++])
+        );
 
         producto.setPrecio(
-                Double.parseDouble(partes[posicion++]));
+                Double.parseDouble(partes[posicion++])
+        );
 
         producto.setDisponibilidad(
-                convertirBoolean(partes[posicion]));
+                convertirBoolean(partes[posicion])
+        );
 
         return producto;
     }
@@ -209,7 +238,8 @@ public class ProductoHandler {
                 && !"false".equalsIgnoreCase(valor)) {
 
             throw new IllegalArgumentException(
-                    "Disponibilidad incorrecta");
+                    "Disponibilidad incorrecta"
+            );
         }
 
         return Boolean.parseBoolean(valor);
@@ -226,7 +256,8 @@ public class ProductoHandler {
 
         if (partes.length != cantidad) {
             throw new IllegalArgumentException(
-                    "Solicitud incorrecta");
+                    "Solicitud incorrecta"
+            );
         }
     }
 
@@ -234,13 +265,15 @@ public class ProductoHandler {
 
         return Base64.getEncoder().encodeToString(
                 (valor == null ? "" : valor)
-                        .getBytes(StandardCharsets.UTF_8));
+                        .getBytes(StandardCharsets.UTF_8)
+        );
     }
 
     private String decodificar(String valor) {
 
         return new String(
                 Base64.getDecoder().decode(valor),
-                StandardCharsets.UTF_8);
+                StandardCharsets.UTF_8
+        );
     }
 }

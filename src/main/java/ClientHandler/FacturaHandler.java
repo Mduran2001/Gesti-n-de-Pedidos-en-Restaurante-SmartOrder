@@ -4,24 +4,24 @@
  */
 package ClientHandler;
 
+import DaoImp.DetallePedidoDaoImp;
 import DaoImp.FacturaDaoImp;
 import DaoImp.PagoDaoImp;
 import DaoImp.PedidoDaoImp;
-import DaoImp.DetallePedidoDaoImp;
 import DaoImp.ProductoDaoImp;
-
-import Servicios.FacturaService;
-import Servicios.PagoService;
-import Servicios.DetallePedidoService;
-import Servicios.PedidoService;
 
 import Model.Factura;
 import Model.Pago;
 
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Base64;
+import Servicios.DetallePedidoService;
+import Servicios.FacturaService;
+import Servicios.PagoService;
+import Servicios.PedidoService;
+
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
+import java.util.Base64;
+import java.util.List;
 
 /**
  *
@@ -29,33 +29,36 @@ import java.nio.charset.StandardCharsets;
  */
 public class FacturaHandler {
 
+    private static final double TASA_IMPUESTO = 0.13;
+
     private final FacturaService facturaService;
     private final PagoService pagoService;
     private final DetallePedidoService detalleService;
     private final PedidoService pedidoService;
     private final AutenticacionHandler autenticacion;
 
-    private static final double TASA_IMPUESTO = 0.13;
-
-    public FacturaHandler(
-            AutenticacionHandler autenticacion) {
+    public FacturaHandler(AutenticacionHandler autenticacion) {
 
         this.autenticacion = autenticacion;
 
         this.facturaService = new FacturaService(
                 new FacturaDaoImp(),
-                new PagoDaoImp());
+                new PagoDaoImp()
+        );
 
         this.pagoService = new PagoService(
-                new PagoDaoImp());
+                new PagoDaoImp()
+        );
 
         this.detalleService = new DetallePedidoService(
                 new DetallePedidoDaoImp(),
                 new PedidoDaoImp(),
-                new ProductoDaoImp());
+                new ProductoDaoImp()
+        );
 
         this.pedidoService = new PedidoService(
-                new PedidoDaoImp());
+                new PedidoDaoImp()
+        );
     }
 
     public String procesar(String comando, String[] partes) {
@@ -64,9 +67,7 @@ public class FacturaHandler {
             return "Usuario no encontrado";
         }
 
-        if (!autenticacion.tieneRol(
-                "Administrador", "Cajero")) {
-
+        if (!autenticacion.tieneRol("Administrador", "Cajero")) {
             return "No tienes los permisos necesarios";
         }
 
@@ -78,7 +79,8 @@ public class FacturaHandler {
 
                 return registrarFactura(
                         Integer.parseInt(partes[1]),
-                        Integer.parseInt(partes[2]));
+                        Integer.parseInt(partes[2])
+                );
 
             case "BUSCAR_FACTURA":
 
@@ -86,7 +88,9 @@ public class FacturaHandler {
 
                 return respuestaFactura(
                         facturaService.buscarFactura(
-                                Integer.parseInt(partes[1])));
+                                Integer.parseInt(partes[1])
+                        )
+                );
 
             case "BUSCAR_FACTURA_PEDIDO":
 
@@ -94,14 +98,17 @@ public class FacturaHandler {
 
                 return respuestaFactura(
                         facturaService.buscarPorPedido(
-                                Integer.parseInt(partes[1])));
+                                Integer.parseInt(partes[1])
+                        )
+                );
 
             case "LISTAR_FACTURAS":
 
                 validar(partes, 1);
 
                 return convertirFacturas(
-                        facturaService.listarFacturas());
+                        facturaService.listarFacturas()
+                );
 
             case "ELIMINAR_FACTURA":
 
@@ -111,8 +118,11 @@ public class FacturaHandler {
 
                 validar(partes, 2);
 
-                return resultado(facturaService.eliminarFactura(
-                        Integer.parseInt(partes[1])));
+                return resultado(
+                        facturaService.eliminarFactura(
+                                Integer.parseInt(partes[1])
+                        )
+                );
 
             case "REGISTRAR_PAGO":
 
@@ -121,14 +131,16 @@ public class FacturaHandler {
                 return registrarPago(
                         Integer.parseInt(partes[1]),
                         decodificar(partes[2]),
-                        Double.parseDouble(partes[3]));
+                        Double.parseDouble(partes[3])
+                );
 
             case "BUSCAR_PAGO":
 
                 validar(partes, 2);
 
                 Pago pago = pagoService.buscarPago(
-                        Integer.parseInt(partes[1]));
+                        Integer.parseInt(partes[1])
+                );
 
                 return pago == null
                         ? "Pago no encontrado"
@@ -139,7 +151,8 @@ public class FacturaHandler {
                 validar(partes, 1);
 
                 return convertirPagos(
-                        pagoService.listarPagos());
+                        pagoService.listarPagos()
+                );
 
             case "LISTAR_PAGOS_PEDIDO":
 
@@ -147,29 +160,32 @@ public class FacturaHandler {
 
                 return convertirPagos(
                         pagoService.listarPagosPorPedido(
-                                Integer.parseInt(partes[1])));
+                                Integer.parseInt(partes[1])
+                        )
+                );
 
             case "CALCULAR_TOTAL_PAGADO":
 
                 validar(partes, 2);
 
                 return "OK" + pagoService.calcularTotalPagado(
-                        Integer.parseInt(partes[1]));
+                        Integer.parseInt(partes[1])
+                );
 
             case "CALCULAR_TOTAL_FACTURA":
 
                 validar(partes, 2);
 
                 return "OK" + calcularTotal(
-                        Integer.parseInt(partes[1]));
+                        Integer.parseInt(partes[1])
+                );
 
             default:
                 return "Comando erroneo";
         }
     }
 
-    private String registrarFactura(
-            int idPedido, int idPago) {
+    private String registrarFactura(int idPedido, int idPago) {
 
         if (pedidoService.buscarPedido(idPedido) == null) {
             return "Pedido no encontrado";
@@ -191,10 +207,14 @@ public class FacturaHandler {
         double subtotal = obtenerSubtotal(idPedido);
 
         double impuestos = facturaService.calcularImpuestos(
-                subtotal, TASA_IMPUESTO);
+                subtotal,
+                TASA_IMPUESTO
+        );
 
         double total = facturaService.calcularTotal(
-                subtotal, impuestos);
+                subtotal,
+                impuestos
+        );
 
         Factura factura = new Factura();
 
@@ -206,7 +226,8 @@ public class FacturaHandler {
         factura.setFechaEmision(LocalDateTime.now());
 
         return resultado(
-                facturaService.registrarFactura(factura));
+                facturaService.registrarFactura(factura)
+        );
     }
 
     private String registrarPago(
@@ -233,20 +254,24 @@ public class FacturaHandler {
         pago.setMonto(monto);
         pago.setFechaPago(LocalDateTime.now());
 
-        return resultado(pagoService.registrarPago(pago));
+        return resultado(
+                pagoService.registrarPago(pago)
+        );
     }
 
     private double obtenerSubtotal(int idPedido) {
 
         if (pedidoService.buscarPedido(idPedido) == null) {
-
             throw new IllegalArgumentException(
-                    "Pedido no encontrado");
+                    "Pedido no encontrado"
+            );
         }
 
         return Double.parseDouble(
                 String.valueOf(
-                        detalleService.calcularSubtotal(idPedido)));
+                        detalleService.calcularSubtotal(idPedido)
+                )
+        );
     }
 
     private double calcularTotal(int idPedido) {
@@ -254,10 +279,14 @@ public class FacturaHandler {
         double subtotal = obtenerSubtotal(idPedido);
 
         double impuestos = facturaService.calcularImpuestos(
-                subtotal, TASA_IMPUESTO);
+                subtotal,
+                TASA_IMPUESTO
+        );
 
         return facturaService.calcularTotal(
-                subtotal, impuestos);
+                subtotal,
+                impuestos
+        );
     }
 
     private String respuestaFactura(Factura factura) {
@@ -287,8 +316,7 @@ public class FacturaHandler {
                 + valor(pago.getFechaPago());
     }
 
-    private String convertirFacturas(
-            List<Factura> facturas) {
+    private String convertirFacturas(List<Factura> facturas) {
 
         StringBuilder respuesta = new StringBuilder("OK");
 
@@ -336,7 +364,8 @@ public class FacturaHandler {
 
         if (partes.length != cantidad) {
             throw new IllegalArgumentException(
-                    "Solicitud incorrecta");
+                    "Solicitud incorrecta"
+            );
         }
     }
 
@@ -344,13 +373,15 @@ public class FacturaHandler {
 
         return Base64.getEncoder().encodeToString(
                 (valor == null ? "" : valor)
-                        .getBytes(StandardCharsets.UTF_8));
+                        .getBytes(StandardCharsets.UTF_8)
+        );
     }
 
     private String decodificar(String valor) {
 
         return new String(
                 Base64.getDecoder().decode(valor),
-                StandardCharsets.UTF_8);
+                StandardCharsets.UTF_8
+        );
     }
 }

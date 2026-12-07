@@ -44,26 +44,28 @@ public class ClienteSocket implements AutoCloseable {
 
             socket.connect(
                     new InetSocketAddress(host, puerto),
-                    5001);
+                    5001
+            );
 
             socket.setSoTimeout(10000);
 
             entrada = new BufferedReader(
                     new InputStreamReader(
                             socket.getInputStream(),
-                            StandardCharsets.UTF_8));
+                            StandardCharsets.UTF_8
+                    )
+            );
 
             salida = new PrintWriter(
                     socket.getOutputStream(),
                     true,
-                    StandardCharsets.UTF_8);
+                    StandardCharsets.UTF_8
+            );
 
         } catch (IOException e) {
 
             try {
-
                 socket.close();
-
             } catch (IOException ignored) {
             }
 
@@ -81,13 +83,15 @@ public class ClienteSocket implements AutoCloseable {
                 || mensaje.length() > MAX_MENSAJE) {
 
             throw new IllegalArgumentException(
-                    "Solicitud no valida.");
+                    "Solicitud no valida."
+            );
         }
 
         if (!estaConectado()) {
 
             throw new IOException(
-                    "No existe una conexion activa.");
+                    "No existe una conexion activa."
+            );
         }
 
         try {
@@ -97,7 +101,8 @@ public class ClienteSocket implements AutoCloseable {
             if (salida.checkError()) {
 
                 throw new IOException(
-                        "No se pudo enviar la solicitud.");
+                        "No se pudo enviar la solicitud."
+                );
             }
 
             String respuesta = entrada.readLine();
@@ -105,7 +110,8 @@ public class ClienteSocket implements AutoCloseable {
             if (respuesta == null) {
 
                 throw new IOException(
-                        "El servidor cerro la conexion.");
+                        "El servidor cerro la conexion."
+                );
             }
 
             return respuesta;
@@ -113,9 +119,7 @@ public class ClienteSocket implements AutoCloseable {
         } catch (IOException e) {
 
             try {
-
                 close();
-
             } catch (IOException ignored) {
             }
 
@@ -125,7 +129,7 @@ public class ClienteSocket implements AutoCloseable {
 
     public boolean ping() throws IOException {
 
-        return " ".equals(enviar(" "));
+        return "PONG".equals(enviar("PING"));
     }
 
     public String iniciarSesion(
@@ -136,21 +140,24 @@ public class ClienteSocket implements AutoCloseable {
         if (correo == null || correo.isBlank()) {
 
             throw new IllegalArgumentException(
-                    "Debe ingresar el correo.");
+                    "Debe ingresar el correo."
+            );
         }
 
         if (contrasena == null
                 || contrasena.isBlank()) {
 
             throw new IllegalArgumentException(
-                    "Debe ingresar la contrasena.");
+                    "Debe ingresar la contrasena."
+            );
         }
 
         if (!socket.getInetAddress()
                 .isLoopbackAddress()) {
 
             throw new IOException(
-                    "Login no habilitado");
+                    "Login no habilitado"
+            );
         }
 
         String solicitud = "LOGIN|"
@@ -184,7 +191,8 @@ public class ClienteSocket implements AutoCloseable {
                 if (!"ADIOS".equals(respuesta)) {
 
                     throw new IOException(
-                            "Respuesta de cierre no valida.");
+                            "Respuesta de cierre no valida."
+                    );
                 }
             }
 
@@ -205,7 +213,9 @@ public class ClienteSocket implements AutoCloseable {
         return Base64.getEncoder()
                 .encodeToString(
                         valor.getBytes(
-                                StandardCharsets.UTF_8));
+                                StandardCharsets.UTF_8
+                        )
+                );
     }
 
     @Override
@@ -213,7 +223,6 @@ public class ClienteSocket implements AutoCloseable {
             throws IOException {
 
         if (!socket.isClosed()) {
-
             socket.close();
         }
     }
@@ -224,21 +233,25 @@ public class ClienteSocket implements AutoCloseable {
                 = new ClienteSocket()) {
 
             System.out.println(
-                    "Conectado al servidor.");
+                    "Conectado al servidor."
+            );
 
             System.out.println(
-                    " : " + cliente.ping());
+                    "Ping: " + cliente.ping()
+            );
 
             cliente.desconectar();
 
             System.out.println(
-                    "Conexion finalizada.");
+                    "Conexion finalizada."
+            );
 
         } catch (IOException e) {
 
             System.err.println(
                     "Error de conexion: "
-                    + e.getMessage());
+                    + e.getMessage()
+            );
         }
     }
 }

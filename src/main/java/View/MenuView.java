@@ -25,25 +25,6 @@ public class MenuView extends JPanel {
     private final JLabel lblResumen = new JLabel();
     private Runnable irAPedidos;
 
-    public void setOnIrAPedidos(Runnable accion) {
-        this.irAPedidos = accion;
-    }
-
-    private static double parsePrecio(String texto) {
-        String digitos = texto.replaceAll("[^0-9]", "");
-        return digitos.isEmpty() ? 0 : Double.parseDouble(digitos);
-    }
-
-    private void actualizarResumen() {
-        int n = PedidoView.getCantidadPlatillosBorrador();
-        lblResumen.setText("Pedido en curso: " + n + (n == 1 ? " platillo" : " platillos")
-                + " · " + PedidoView.formatearColones(PedidoView.getSubtotalBorrador()));
-        for (Map.Entry<String, JLabel> e : etiquetasCantidad.entrySet()) {
-            int c = PedidoView.getCantidadDe(e.getKey());
-            e.getValue().setText(c > 0 ? "En el pedido: x" + c : " ");
-        }
-    }
-
     public MenuView() {
         setBackground(COLOR_FONDO);
         setBorder(new EmptyBorder(28, 32, 28, 32));
@@ -194,5 +175,24 @@ public class MenuView extends JPanel {
 
         PedidoView.addBorradorListener(this::actualizarResumen);
         actualizarResumen();
+    }
+
+    public void setOnIrAPedidos(Runnable accion) {
+        this.irAPedidos = accion;
+    }
+
+    private static double parsePrecio(String texto) {
+        String digitos = texto.replaceAll("[^0-9]", "");
+        return digitos.isEmpty() ? 0 : Double.parseDouble(digitos);
+    }
+
+    private void actualizarResumen() {
+        int n = PedidoView.getCantidadPlatillosBorrador();
+        lblResumen.setText("Pedido en curso: " + n + (n == 1 ? " platillo" : " platillos")
+                + " · " + PedidoView.formatearColones(PedidoView.getSubtotalBorrador()));
+        for (Map.Entry<String, JLabel> e : etiquetasCantidad.entrySet()) {
+            int c = PedidoView.getCantidadDe(e.getKey());
+            e.getValue().setText(c > 0 ? "En el pedido: x" + c : " ");
+        }
     }
 }

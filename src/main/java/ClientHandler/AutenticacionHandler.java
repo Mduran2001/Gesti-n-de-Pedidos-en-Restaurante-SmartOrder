@@ -1,23 +1,22 @@
 package ClientHandler;
 
-import DaoImp.UsuarioDaoImp;
 import DaoImp.AccesoDaoImp;
 import DaoImp.RolDaoImp;
-
-import Servicios.LoginService;
-import Servicios.AutenticacionService;
-import Servicios.UsuarioService;
-import Servicios.RolService;
-
-import Model.Usuario;
+import DaoImp.UsuarioDaoImp;
 import Model.Rol;
+import Model.Usuario;
+import Servicios.AutenticacionService;
+import Servicios.LoginService;
+import Servicios.RolService;
+import Servicios.UsuarioService;
 
 import java.net.Socket;
-import java.util.List;
-import java.time.LocalDate;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
 import java.util.Base64;
+import java.util.List;
 import java.util.logging.Logger;
+
 
 /**
  *
@@ -27,7 +26,6 @@ public class AutenticacionHandler {
 
     private static final Logger LOGGER
             = Logger.getLogger("SmartOrder.AutenticacionHandler");
-
     private static final Logger SEGURIDAD
             = Logger.getLogger("SmartOrder.Seguridad");
 
@@ -41,7 +39,6 @@ public class AutenticacionHandler {
     private Usuario usuarioAutenticado;
 
     public AutenticacionHandler(Socket socket) {
-
         this.socket = socket;
 
         this.loginService = new LoginService(
@@ -59,42 +56,30 @@ public class AutenticacionHandler {
     }
 
     public String procesar(String comando, String[] partes) {
-
         return switch (comando) {
-
             case "LOGIN" ->
                 iniciarSesion(partes);
-
             case "LOGOUT" ->
                 cerrarSesion();
-
             case "SESION" ->
                 consultarSesion();
-
             case "REGISTRAR_USUARIO" ->
                 registrarUsuario(partes);
-
             case "REGISTRAR_MIEMBRO" ->
                 registrarMiembro(partes);
-
             case "LISTAR_USUARIOS" ->
                 listarUsuarios();
-
             case "LISTAR_ROLES" ->
                 listarRoles();
-
             case "ASIGNAR_ROL" ->
                 asignarRol(partes);
-
             default ->
                 "Error Comando no reconocido";
         };
     }
 
     private String iniciarSesion(String[] partes) {
-
         if (partes.length != 3) {
-
             SEGURIDAD.warning(
                     "Intento de inicio de sesion "
                     + "con formato incorrecto.");
@@ -103,7 +88,6 @@ public class AutenticacionHandler {
         }
 
         if (existeSesionActiva()) {
-
             SEGURIDAD.warning(
                     "Intento de iniciar una sesion duplicada. "
                     + "Usuario ID: "
@@ -113,7 +97,6 @@ public class AutenticacionHandler {
         }
 
         if (!socket.getInetAddress().isLoopbackAddress()) {
-
             SEGURIDAD.warning(
                     "Inicio de sesion rechazado "
                     + "desde una conexion no autorizada.");
@@ -128,7 +111,6 @@ public class AutenticacionHandler {
                 correo, contrasena);
 
         if (usuario == null) {
-
             SEGURIDAD.warning(
                     "Intento de inicio de sesion fallido. "
                     + "Credenciales incorrectas o acceso no habilitado.");
@@ -137,7 +119,6 @@ public class AutenticacionHandler {
         }
 
         autenticacionService.registrarIngreso(usuario);
-
         usuarioAutenticado = usuario;
 
         SEGURIDAD.info(
@@ -149,9 +130,7 @@ public class AutenticacionHandler {
     }
 
     public String cerrarSesion() {
-
         if (usuarioAutenticado == null) {
-
             SEGURIDAD.warning(
                     "Intento de cerrar una sesion inexistente.");
 
@@ -168,9 +147,7 @@ public class AutenticacionHandler {
     }
 
     private String consultarSesion() {
-
         if (!existeSesionActiva()) {
-
             SEGURIDAD.warning(
                     "Consulta de sesion sin autenticacion activa.");
 
@@ -181,9 +158,7 @@ public class AutenticacionHandler {
     }
 
     private String registrarUsuario(String[] partes) {
-
         if (!socket.getInetAddress().isLoopbackAddress()) {
-
             SEGURIDAD.warning(
                     "Registro de usuario rechazado "
                     + "desde una conexion no autorizada.");
@@ -192,7 +167,6 @@ public class AutenticacionHandler {
         }
 
         if (!existeSesionActiva()) {
-
             SEGURIDAD.warning(
                     "Intento de registrar usuario sin sesion activa.");
 
@@ -200,12 +174,10 @@ public class AutenticacionHandler {
         }
 
         if (!esAdministrador()) {
-
             return "Error, no tienes los permisos";
         }
 
         if (partes.length != 6) {
-
             SEGURIDAD.warning(
                     "Solicitud de registro de usuario "
                     + "con formato incorrecto.");
@@ -216,7 +188,6 @@ public class AutenticacionHandler {
         int idRol = Integer.parseInt(partes[1]);
 
         if (idRol <= 0 || rolService.buscarRol(idRol) == null) {
-
             SEGURIDAD.warning(
                     "Registro de usuario rechazado por rol invalido.");
 
@@ -233,7 +204,6 @@ public class AutenticacionHandler {
         usuario.setFechaInicio(LocalDate.now());
 
         if (usuarioService.registrar(usuario)) {
-
             SEGURIDAD.info(
                     "Nuevo usuario registrado. "
                     + "Administrador ID: "
@@ -250,9 +220,7 @@ public class AutenticacionHandler {
     }
 
     private String registrarMiembro(String[] partes) {
-
         if (!socket.getInetAddress().isLoopbackAddress()) {
-
             SEGURIDAD.warning(
                     "Registro de miembro rechazado "
                     + "desde una conexion no autorizada.");
@@ -261,7 +229,6 @@ public class AutenticacionHandler {
         }
 
         if (partes.length != 5) {
-
             SEGURIDAD.warning(
                     "Registro de miembro con formato incorrecto.");
 
@@ -269,7 +236,6 @@ public class AutenticacionHandler {
         }
 
         try {
-
             boolean creado = usuarioService.registrarMiembro(
                     decodificar(partes[1]),
                     decodificar(partes[2]),
@@ -277,12 +243,9 @@ public class AutenticacionHandler {
                     decodificar(partes[4]));
 
             if (creado) {
-
                 SEGURIDAD.info(
                         "Nuevo miembro registrado correctamente.");
-
             } else {
-
                 LOGGER.warning(
                         "No se pudo completar el registro del miembro.");
             }
@@ -292,7 +255,6 @@ public class AutenticacionHandler {
                     : "No se pudo registrar el usuario";
 
         } catch (IllegalArgumentException e) {
-
             SEGURIDAD.warning(
                     "Registro de miembro rechazado "
                     + "por datos invalidos.");
@@ -302,7 +264,6 @@ public class AutenticacionHandler {
     }
 
     private String listarUsuarios() {
-
         if (!esAdministrador()) {
             return "Error, no tienes los permisos";
         }
@@ -310,11 +271,9 @@ public class AutenticacionHandler {
         List<Usuario> usuarios = usuarioService.listar();
 
         StringBuilder respuesta = new StringBuilder("OK");
-
         boolean primero = true;
 
         for (Usuario u : usuarios) {
-
             respuesta.append(primero ? "" : ";");
             primero = false;
 
@@ -329,17 +288,14 @@ public class AutenticacionHandler {
     }
 
     private String listarRoles() {
-
         if (!esAdministrador()) {
             return "Error, no tienes los permisos";
         }
 
         StringBuilder respuesta = new StringBuilder("OK");
-
         boolean primero = true;
 
         for (Rol r : rolService.listarRoles()) {
-
             respuesta.append(primero ? "" : ";");
             primero = false;
 
@@ -351,13 +307,11 @@ public class AutenticacionHandler {
     }
 
     private String asignarRol(String[] partes) {
-
         if (!esAdministrador()) {
             return "Error, no tienes los permisos";
         }
 
         if (partes.length != 3) {
-
             SEGURIDAD.warning(
                     "Solicitud de asignacion de rol "
                     + "con formato incorrecto.");
@@ -366,7 +320,6 @@ public class AutenticacionHandler {
         }
 
         try {
-
             int idUsuario = Integer.parseInt(partes[1]);
             int idRol = Integer.parseInt(partes[2]);
 
@@ -374,16 +327,13 @@ public class AutenticacionHandler {
                     = usuarioService.asignarRol(idUsuario, idRol);
 
             if (asignado) {
-
                 SEGURIDAD.info(
                         "Rol asignado correctamente. "
                         + "Administrador ID: "
                         + usuarioAutenticado.getIdUsuario()
                         + " | Usuario afectado ID: " + idUsuario
                         + " | Nuevo rol ID: " + idRol);
-
             } else {
-
                 SEGURIDAD.warning(
                         "No se pudo asignar el rol. "
                         + "Usuario ID: " + idUsuario
@@ -395,7 +345,6 @@ public class AutenticacionHandler {
                     : "No se pudo asignar el rol";
 
         } catch (IllegalArgumentException e) {
-
             SEGURIDAD.warning(
                     "Asignacion de rol rechazada "
                     + "por datos invalidos.");
@@ -405,7 +354,6 @@ public class AutenticacionHandler {
     }
 
     public boolean existeSesionActiva() {
-
         if (usuarioAutenticado == null) {
             return false;
         }
@@ -414,7 +362,6 @@ public class AutenticacionHandler {
                 usuarioAutenticado.getIdUsuario());
 
         if (usuarioActual == null) {
-
             SEGURIDAD.warning(
                     "Sesion invalidada. Usuario no encontrado. "
                     + "Usuario ID: "
@@ -429,7 +376,6 @@ public class AutenticacionHandler {
 
         if (usuarioActual.getFechaInicio() != null
                 && usuarioActual.getFechaInicio().isAfter(hoy)) {
-
             SEGURIDAD.warning(
                     "Sesion invalidada por fecha de inicio. "
                     + "Usuario ID: "
@@ -442,7 +388,6 @@ public class AutenticacionHandler {
 
         if (usuarioActual.getFechaFinal() != null
                 && !usuarioActual.getFechaFinal().isAfter(hoy)) {
-
             SEGURIDAD.warning(
                     "Sesion invalidada por fecha de vencimiento. "
                     + "Usuario ID: "
@@ -459,9 +404,7 @@ public class AutenticacionHandler {
     }
 
     public boolean tieneRol(String... rolesPermitidos) {
-
         if (!existeSesionActiva()) {
-
             SEGURIDAD.warning(
                     "Verificacion de permisos sin sesion activa.");
 
@@ -472,7 +415,6 @@ public class AutenticacionHandler {
                 usuarioAutenticado.getIdRol());
 
         if (rol == null) {
-
             SEGURIDAD.warning(
                     "Verificacion de permisos rechazada. "
                     + "Rol no encontrado. Usuario ID: "
@@ -482,9 +424,7 @@ public class AutenticacionHandler {
         }
 
         for (String rolPermitido : rolesPermitidos) {
-
             if (rolPermitido.equalsIgnoreCase(rol.getNombre())) {
-
                 return true;
             }
         }
@@ -502,14 +442,11 @@ public class AutenticacionHandler {
     }
 
     public boolean esAdministrador() {
-
         return tieneRol("Administrador");
     }
 
     public int obtenerIdUsuario() {
-
         if (!existeSesionActiva()) {
-
             SEGURIDAD.warning(
                     "Intento de obtener usuario sin autenticacion.");
 
@@ -521,9 +458,7 @@ public class AutenticacionHandler {
     }
 
     public void limpiarSesion() {
-
         if (usuarioAutenticado != null) {
-
             SEGURIDAD.info(
                     "Sesion finalizada. Usuario ID: "
                     + usuarioAutenticado.getIdUsuario());
@@ -533,7 +468,6 @@ public class AutenticacionHandler {
     }
 
     private String respuestaUsuario(Usuario usuario) {
-
         Rol rol = rolService.buscarRol(usuario.getIdRol());
 
         String nombreRol = rol == null ? "" : rol.getNombre();
@@ -548,14 +482,12 @@ public class AutenticacionHandler {
     }
 
     private String codificar(String valor) {
-
         return Base64.getEncoder().encodeToString(
                 (valor == null ? "" : valor)
                         .getBytes(StandardCharsets.UTF_8));
     }
 
     private String decodificar(String valor) {
-
         return new String(
                 Base64.getDecoder().decode(valor),
                 StandardCharsets.UTF_8);
