@@ -128,7 +128,7 @@ public class CajaView extends JPanel {
         gbc.anchor = GridBagConstraints.WEST;
         gbc.fill = GridBagConstraints.HORIZONTAL;
 
-        JLabel formTitle = new JLabel("Ingresar Nueva Factura (guarda el pedido en Pedidos y Cocina)");
+        JLabel formTitle = new JLabel("Facturar Pedido Existente (no crea pedidos nuevos)");
         formTitle.setFont(new Font("SansSerif", Font.BOLD, 16));
         formTitle.setForeground(new Color(23, 28, 38));
         gbc.gridx = 0;
@@ -137,15 +137,19 @@ public class CajaView extends JPanel {
         formCard.add(formTitle, gbc);
         gbc.gridwidth = 1;
 
-        txtPedido = crearCampoEditable("PED-50101", 135);
-        txtCliente = crearCampoEditable("Cliente Mostrador", 165);
-        txtSubtotal = crearCampoEditable("8500", 135);
-        txtDetalle = crearCampoEditable("1 Casado con Pollo, 1 Refresco", 215);
+        txtPedido = crearCampoEditable("", 135);
+        txtCliente = crearCampoEditable("", 165);
+        txtSubtotal = crearCampoEditable("", 135);
+        txtDetalle = crearCampoEditable("", 215);
+        txtCliente.setEditable(false);
+        txtSubtotal.setEditable(false);
+        txtDetalle.setEditable(false);
 
-        spnMesa = new JSpinner(new SpinnerNumberModel(1, 0, 24, 1));
+        spnMesa = new JSpinner(new SpinnerNumberModel(0, 0, 24, 1));
         spnMesa.setPreferredSize(new Dimension(85, 36));
         spnMesa.setMinimumSize(new Dimension(85, 36));
         spnMesa.setBorder(BorderFactory.createLineBorder(new Color(195, 203, 214), 1, false));
+        spnMesa.setEnabled(false);
         ((JSpinner.DefaultEditor) spnMesa.getEditor()).getTextField().setFont(new Font("SansSerif", Font.PLAIN, 13));
 
         cmbMetodo = new JComboBox<>(new String[]{"Efectivo", "Tarjeta", "SINPE Móvil"});
@@ -171,7 +175,7 @@ public class CajaView extends JPanel {
 
         gbc.gridx = 4;
         gbc.weightx = 0;
-        formCard.add(crearLabel("Mesa (0=Llevar):"), gbc);
+        formCard.add(crearLabel("Mesa del pedido:"), gbc);
         gbc.gridx = 5;
         gbc.weightx = 0.15;
         formCard.add(spnMesa, gbc);
@@ -273,6 +277,8 @@ public class CajaView extends JPanel {
         centerPanel.add(tableCard, BorderLayout.CENTER);
         add(centerPanel, BorderLayout.CENTER);
 
+        txtPedido.addActionListener(e -> cargarPedidoExistente());
+
         txtSubtotal.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
             public void insertUpdate(javax.swing.event.DocumentEvent e) { actualizarPreviewTotales(); }
             public void removeUpdate(javax.swing.event.DocumentEvent e) { actualizarPreviewTotales(); }
@@ -366,59 +372,92 @@ public class CajaView extends JPanel {
         }
     }
 
+    private PedidoRegistro buscarPedido(String codigo) {
+        if (codigo == null || codigo.isBlank()) {
+            return null;
+        }
+        for (PedidoRegistro pedido : PedidoView.getPedidos()) {
+            if (pedido.codigo.equalsIgnoreCase(codigo.trim())) {
+                return pedido;
+            }
+        }
+        return null;
+    }
+
+    private void cargarPedidoExistente() {
+        PedidoRegistro pedido = buscarPedido(txtPedido.getText());
+        if (pedido == null) {
+            JOptionPane.showMessageDialog(this,
+                    "No se encontró ese pedido. Verifica el código en el módulo Pedidos.");
+            txtCliente.setText("");
+            spnMesa.setValue(0);
+            txtDetalle.setText("");
+            txtSubtotal.setText("");
+            actualizarPreviewTotales();
+            return;
+        }
+
+        txtCliente.setText(pedido.cliente);
+        spnMesa.setValue(pedido.mesa);
+        txtDetalle.setText(pedido.detalle);
+        txtSubtotal.setText(String.valueOf(Math.round(pedido.subtotal)));
+        actualizarPreviewTotales();
+    }
+
     private void emitirFactura() {
         String codPed = txtPedido.getText().trim();
-        String cliente = txtCliente.getText().trim();
-        int mesa = (Integer) spnMesa.getValue();
         String metodo = (String) cmbMetodo.getSelectedItem();
-        String detalle = txtDetalle.getText().trim();
-        double subtotal = parseSubtotal();
 
         if (codPed.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Ingresa el número de pedido.");
+            JOptionPane.showMessageDialog(this, "Ingresa el código de un pedido existente.");
             txtPedido.requestFocus();
             return;
         }
-        if (cliente.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Ingresa el nombre del cliente.");
-            txtCliente.requestFocus();
+
+        PedidoRegistro pedido = buscarPedido(codPed);
+        if (pedido == null) {
+            JOptionPane.showMessageDialog(this,
+                    "No se puede emitir la factura: el pedido " + codPed + " no existe.");
+            txtPedido.requestFocus();
             return;
         }
+
+        for (FacturaRegistro factura : FACTURAS) {
+            if (factura.codigoPedido.equalsIgnoreCase(pedido.codigo)) {
+                JOptionPane.showMessageDialog(this,
+                        "El pedido " + pedido.codigo + " ya tiene una factura emitida.");
+                return;
+            }
+        }
+
+        double subtotal = pedido.subtotal;
         if (subtotal <= 0) {
-            JOptionPane.showMessageDialog(this, "Ingresa un subtotal válido mayor a 0.");
-            txtSubtotal.requestFocus();
+            JOptionPane.showMessageDialog(this, "El pedido no tiene un subtotal válido.");
             return;
         }
 
         double impuestos = Math.round(subtotal * 0.13);
         double total = subtotal + impuestos;
         String numFac = "FAC-" + String.format("%04d", secuenciaFactura++);
-        String detFinal = detalle.isEmpty() ? "Consumo en restaurante" : detalle;
 
         FacturaRegistro reg = new FacturaRegistro(
-                numFac, codPed, cliente, mesa,
+                numFac,
+                pedido.codigo,
+                pedido.cliente,
+                pedido.mesa,
                 metodo != null ? metodo : "Efectivo",
-                detFinal, subtotal, impuestos, total, LocalDateTime.now()
+                pedido.detalle,
+                subtotal,
+                impuestos,
+                total,
+                LocalDateTime.now()
         );
         FACTURAS.add(0, reg);
 
-        // Guardar también en Pedidos (y Cocina)
-        PedidoView.registrarPedido(new PedidoRegistro(
-                codPed,
-                cliente,
-                mesa,
-                mesa > 0 ? "En restaurante" : "Para llevar",
-                detFinal,
-                subtotal,
-                "Recibido",
-                LocalDateTime.now()
-        ));
-
-        if (mesa > 0) {
-            MesaView.setEstadoMesa(mesa, EstadoMesa.LIBRE);
+        // La factura se genera sobre el pedido existente: nunca se crea otro pedido aquí.
+        if (pedido.mesa > 0) {
+            MesaView.setEstadoMesa(pedido.mesa, EstadoMesa.LIBRE);
         }
-
-   
 
         for (Runnable r : new ArrayList<>(LISTENERS)) {
             r.run();
@@ -426,11 +465,11 @@ public class CajaView extends JPanel {
 
         JOptionPane.showMessageDialog(
                 this,
-                "Factura " + numFac + " emitida por " + PedidoView.formatearColones(total) + ".\n"
-                        + "El pedido " + codPed + " se guardó en Pedidos y Cocina.\n"
-                        + "Pedidos/facturas del día: " + getCantidadFacturasHoy()
+                "Factura " + numFac + " emitida por " + PedidoView.formatearColones(total)
+                        + ".\nSe facturó el pedido existente " + pedido.codigo + "."
         );
-        txtPedido.setText("PED-" + (50101 + getCantidadFacturasHoy()));
+
+        limpiarFormulario();
     }
 
     private int extraerNumeroSeguro(String texto, int fallback) {
